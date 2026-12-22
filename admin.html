@@ -68,6 +68,7 @@
                     <th rowspan="2" class="col-tujuan">TUJUAN</th>
                     <th rowspan="2" class="col-catatan">CATATAN</th>
                     <th rowspan="2" class="col-catatan">CATATAN ADMIN</th>
+                    <th rowspan="2" class="col-pdf">LAMPIRAN PDF</th>                    
                     <th rowspan="2" class="nowrap">TINDAKAN</th>
                 </tr>
                 <tr>
@@ -100,7 +101,7 @@ function exportCsv() {
         "id","no_rujukan","nama_pemohon","unit","jawatan","peralatan","kuantiti",
         "tempat_digunakan","tarikh_dipinjam","tarikh_dijangka_pulang","status",
         "diluluskan_oleh","tarikh_hantar","status_penghantaran","siapa_penerima",
-        "siapa_pemulang","no_siri_pendaftaran","tujuan","catatan","catatan_admin"
+        "siapa_pemulang","no_siri_pendaftaran","tujuan","catatan","catatan_admin","lampiran_pdf"
     ];
     const lines = [headers.join(",")];
     rowsCache.forEach(r => {
@@ -148,6 +149,7 @@ async function loadRekod() {
             <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
             <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
             <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
+            <td class="col-pdf">${escapeHtml(r.lampiran_pdf || "-")}</td>
             <td class="nowrap"><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
         </tr>
     `).join("");
