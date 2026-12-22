@@ -3,21 +3,28 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <link rel="icon" type="image/png" href="logo.png">
+    <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Panel Admin - Google Sheets</title>
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; padding: 18px 14px 40px; font-family: Arial, Helvetica, sans-serif; background: #FCFAFA; color: #111; }
-        .page-container { max-width: 1200px; margin: 0 auto; }
+        .page-container { max-width: 100%; margin: 0 auto; }
         .top-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
         .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-        .btn { padding: 9px 14px; border-radius: 8px; border: 1px solid #444; background: #fff; font-weight: bold; text-decoration: none; color: #111; cursor: pointer; }
+        .btn { padding: 9px 14px; border-radius: 8px; border: 1px solid #444; background: #fff; font-weight: bold; text-decoration: none; color: #111; cursor: pointer; display: inline-block; font-size: 13px; }
         .btn-green { background: #67B14E; }
         .btn-red { background: #dc3545; color: #fff; border-color: #b02a37; }
         .table-wrap { overflow-x: auto; background: #fff; border-radius: 12px; border: 1px solid #ddd; }
-        table { width: 100%; border-collapse: collapse; font-size: 13px; }
-        th, td { padding: 10px 12px; border-bottom: 1px solid #eee; text-align: left; vertical-align: top; }
-        th { background: #222; color: #fff; text-transform: uppercase; font-size: 11.5px; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th, td { padding: 9px 10px; border: 1px solid #e2e2e2; text-align: left; vertical-align: top; }
+        th { background: #222; color: #fff; text-transform: uppercase; font-size: 11px; text-align: center; }
+        .nowrap { white-space: nowrap; }
+        .col-pemohon { min-width: 150px; }
+        .col-aset { min-width: 160px; }
+        .col-pelulus { min-width: 140px; }
+        .col-penerima { min-width: 150px; }
+        .col-tujuan { min-width: 160px; }
+        .col-catatan { min-width: 140px; }
     </style>
 </head>
 <body>
@@ -42,33 +49,32 @@
         <table>
             <thead>
                 <tr>
-                    <tr>
-                        <th rowspan="2" class="nowrap">NO. RUJUKAN</th>
-                        <th rowspan="2" class="col-pemohon">PEMOHON</th>
-                        <th rowspan="2" class="nowrap">UNIT</th>
-                        <th rowspan="2" class="col-aset">KETERANGAN ASET</th>
-                        <th rowspan="2">TEMPAT DIGUNAKAN</th>
-                        <th colspan="2">TARIKH</th>
-                        <th rowspan="2" class="nowrap">STATUS KELULUSAN</th>
-                        <th rowspan="2" class="col-pelulus">MAKLUMAT PELULUS</th>
-                        <th colspan="2">TARIKH</th>
-                        <th rowspan="2" class="nowrap">STATUS PENGHANTARAN</th>
-                        <th rowspan="2" class="col-penerima">MAKLUMAT PENERIMA</th>
-                        <th rowspan="2" class="nowrap">NO. SIRI PENDAFTARAN (LAPTOP)</th>
-                        <th rowspan="2" class="col-tujuan">TUJUAN</th>
-                        <th rowspan="2" class="col-catatan">CATATAN</th>
-                        <th rowspan="2" class="col-catatan">CATATAN ADMIN</th>
-                        <th rowspan="2"></th>
-                    </tr>
-                    <tr>
-                        <th class="nowrap">DIPINJAM</th>
-                        <th class="nowrap">DIJANGKA PULANG</th>
-                        <th class="nowrap">DIKELUARKAN</th>
-                        <th class="nowrap">DITERIMA</th>
+                    <th rowspan="2" class="nowrap">NO. RUJUKAN</th>
+                    <th rowspan="2" class="col-pemohon">PEMOHON</th>
+                    <th rowspan="2" class="nowrap">UNIT</th>
+                    <th rowspan="2" class="col-aset">KETERANGAN ASET</th>
+                    <th rowspan="2">TEMPAT DIGUNAKAN</th>
+                    <th colspan="2">TARIKH</th>
+                    <th rowspan="2" class="nowrap">STATUS KELULUSAN</th>
+                    <th rowspan="2" class="col-pelulus">MAKLUMAT PELULUS</th>
+                    <th colspan="2">TARIKH</th>
+                    <th rowspan="2" class="nowrap">STATUS PENGHANTARAN</th>
+                    <th rowspan="2" class="col-penerima">MAKLUMAT PENERIMA</th>
+                    <th rowspan="2" class="nowrap">NO. SIRI PENDAFTARAN (LAPTOP)</th>
+                    <th rowspan="2" class="col-tujuan">TUJUAN</th>
+                    <th rowspan="2" class="col-catatan">CATATAN</th>
+                    <th rowspan="2" class="col-catatan">CATATAN ADMIN</th>
+                    <th rowspan="2" class="nowrap">TINDAKAN</th>
+                </tr>
+                <tr>
+                    <th class="nowrap">DIPINJAM</th>
+                    <th class="nowrap">DIJANGKA PULANG</th>
+                    <th class="nowrap">DIKELUARKAN</th>
+                    <th class="nowrap">DITERIMA</th>
                 </tr>
             </thead>
             <tbody id="tbodyRekod">
-                <tr><td colspan="8">Memuatkan data dari Google Sheets...</td></tr>
+                <tr><td colspan="18" style="text-align:center;">Memuatkan data dari Google Sheets...</td></tr>
             </tbody>
         </table>
     </div>
@@ -86,7 +92,12 @@ function logoutAdmin() {
 
 function exportCsv() {
     if (!rowsCache.length) return alert("Tiada data untuk dieksport.");
-    const headers = ["id","no_rujukan","nama_pemohon","unit","jawatan","peralatan","kuantiti","tempat_digunakan","tarikh_dipinjam","tarikh_dijangka_pulang","status","status_penghantaran","no_siri_pendaftaran","diluluskan_oleh","catatan_admin"];
+    const headers = [
+        "id","no_rujukan","nama_pemohon","unit","jawatan","peralatan","kuantiti",
+        "tempat_digunakan","tarikh_dipinjam","tarikh_dijangka_pulang","status",
+        "diluluskan_oleh","tarikh_hantar","status_penghantaran","siapa_penerima",
+        "siapa_pemulang","no_siri_pendaftaran","tujuan","catatan","catatan_admin"
+    ];
     const lines = [headers.join(",")];
     rowsCache.forEach(r => {
         lines.push(headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
@@ -104,12 +115,12 @@ async function loadRekod() {
     const res = await apiGet({ action: "list", token: session.token });
     const tbody = document.getElementById("tbodyRekod");
     if (!res.ok) {
-        tbody.innerHTML = `<tr><td colspan="8">Ralat: ${escapeHtml(res.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="18" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
         return;
     }
     rowsCache = res.data || [];
     if (!rowsCache.length) {
-        tbody.innerHTML = `<tr><td colspan="8">Tiada permohonan lagi.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="18" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
         return;
     }
     tbody.innerHTML = rowsCache.map(r => `
@@ -117,14 +128,21 @@ async function loadRekod() {
             <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
             <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}<br><small>${escapeHtml(r.jawatan)}</small></td>
             <td class="nowrap">${escapeHtml(r.unit)}</td>
-            <td class="col-aset">${escapeHtml(r.peralatan)}</td>
+            <td class="col-aset">${escapeHtml(r.peralatan)}${r.kuantiti ? `<br><small>Kuantiti: ${escapeHtml(r.kuantiti)}</small>` : ""}</td>
             <td>${escapeHtml(r.tempat_digunakan)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
             <td class="nowrap">${escapeHtml(r.status || "BAHARU")}</td>
-            <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh)}</td>
-            <td>${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
-            <td><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
+            <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh || "-")}</td>
+            <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
+            <td class="nowrap">-</td>
+            <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
+            <td class="col-penerima">${escapeHtml(r.siapa_penerima || "-")}${r.siapa_pemulang ? `<br><small>Pemulang: ${escapeHtml(r.siapa_pemulang)}</small>` : ""}</td>
+            <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
+            <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
+            <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
+            <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
+            <td class="nowrap"><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
         </tr>
     `).join("");
 }
