@@ -20,27 +20,33 @@
             justify-content: center;
             padding: 24px 16px;
             position: relative;
-            background: #1d262b;
+            background: linear-gradient(135deg, #24343d 0%, #3d5a45 55%, #1d262b 100%);
         }
 
-        /* Lapisan gambar latar kabur (elak tepi putih akibat blur dengan scale) */
         .bg-layer {
             position: fixed;
             inset: 0;
-            background: url("icon/background.jpg") center / cover no-repeat;
-            filter: blur(8px) saturate(1.1);
-            transform: scale(1.08);
+            overflow: hidden;
             z-index: 0;
+            pointer-events: none;
+        }
+        .bg-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            display: block;
+            filter: blur(8px) saturate(1.12);
+            transform: scale(1.08);
         }
 
-        /* Overlay gelap lembut + cahaya radial supaya kontras teks tinggi */
         .bg-overlay {
             position: fixed;
             inset: 0;
             background:
-                radial-gradient(circle at center, rgba(255, 255, 255, 0.16) 0%, rgba(12, 18, 22, 0.58) 100%),
-                linear-gradient(180deg, rgba(15, 23, 28, 0.35), rgba(15, 23, 28, 0.62));
+                radial-gradient(circle at center, rgba(255, 255, 255, 0.14) 0%, rgba(12, 18, 22, 0.58) 100%),
+                linear-gradient(180deg, rgba(15, 23, 28, 0.35), rgba(15, 23, 28, 0.65));
             z-index: 1;
+            pointer-events: none;
         }
 
         .welcome-center {
@@ -49,13 +55,13 @@
             width: 100%;
             max-width: 660px;
             text-align: center;
-            background: rgba(252, 250, 250, 0.84);
+            background: rgba(252, 250, 250, 0.86);
             backdrop-filter: blur(12px);
             -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.65);
+            border: 1px solid rgba(255, 255, 255, 0.7);
             border-radius: 26px;
             padding: 42px 28px 38px;
-            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.32);
+            box-shadow: 0 24px 50px rgba(0, 0, 0, 0.34);
         }
 
         .welcome-logo {
@@ -115,14 +121,32 @@
     </style>
 </head>
 <body>
-    <div class="bg-layer" aria-hidden="true"></div>
+    <div class="bg-layer" aria-hidden="true">
+        <img id="bgImg" src="icon/background.jpg" alt="" class="bg-img">
+    </div>
     <div class="bg-overlay" aria-hidden="true"></div>
 
     <main class="welcome-center">
         <img src="icon/logo.png" alt="Logo" class="welcome-logo">
         <h1 class="welcome-title">Selamat Datang</h1>
-        <p class="welcome-sub">Ke Sistem Permohonan Pergerakan / Pinjaman Aset Alih ICT (Google Sheets)</p>
+        <p class="welcome-sub">Ke Sistem Permohonan Pergerakan / Pinjaman Aset Alih ICT</p>
         <a href="borang.html" class="btn-borang">SETERUSNYA</a>
     </main>
+
+    <script>
+        (function () {
+            const img = document.getElementById("bgImg");
+            const calon = ["icon/background.jpg", "icon/background.png", "icon/background.jpeg", "background.jpg"];
+            let idx = 0;
+            img.addEventListener("error", function () {
+                idx += 1;
+                if (idx < calon.length) {
+                    img.src = calon[idx];
+                } else {
+                    img.parentElement.style.display = "none";
+                }
+            });
+        })();
+    </script>
 </body>
 </html>
