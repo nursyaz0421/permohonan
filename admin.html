@@ -59,6 +59,7 @@
                     <th rowspan="2" class="col-pelulus">MAKLUMAT PELULUS</th>
                     <th colspan="2">TARIKH</th>
                     <th rowspan="2" class="nowrap">STATUS PENGHANTARAN</th>
+                    <th rowspan="2" class="col-penghantar">MAKLUMAT PENGHANTAR</th>                
                     <th rowspan="2" class="col-penerima">MAKLUMAT PENERIMA</th>
                     <th rowspan="2" class="nowrap">NO. SIRI PENDAFTARAN (LAPTOP)</th>
                     <th rowspan="2" class="col-tujuan">TUJUAN</th>
@@ -137,7 +138,8 @@ async function loadRekod() {
             <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>            
             <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
             <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
-            <td class="col-penerima">${escapeHtml(r.siapa_penerima || "-")}${r.siapa_pemulang ? `<br><small>Pemulang: ${escapeHtml(r.siapa_pemulang)}</small>` : ""}</td>
+            <td class="col-penghantar">${escapeHtml(r.siapa_pemulang || "-")}</td>
+            <td class="col-penerima">${escapeHtml(r.siapa_penerima || "-")}</td>
             <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
             <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
             <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
