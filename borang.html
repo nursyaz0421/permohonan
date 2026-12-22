@@ -50,7 +50,7 @@
         <form id="borangForm">
             <div class="field-group">
                 <label class="field-label" for="nama_pemohon">Nama Pemohon *</label>
-                <input type="text" id="nama_pemohon" class="field-input" required>
+                <input type="text" id="nama_pemohon" class="field-input" placeholder="-- Sila Isi Nama Penuh --" required>
             </div>
             <div class="field-group">
                 <label class="field-label" for="unit">Unit / Bahagian *</label>
@@ -76,11 +76,14 @@
             </div>
             <div class="field-group">
                 <label class="field-label" for="jawatan">Jawatan *</label>
-                <input type="text" id="jawatan" class="field-input" required>
+                <input type="text" id="jawatan" class="field-input" placeholder="-- Sila Isi Jawatan --" required>
             </div>
-
             <div class="field-group">
-                <label class="field-label">Peralatan ICT &amp; Kuantiti *</label>
+                <label class="field-label" for="tempat_digunakan">Tempat Digunakan *</label>
+                <input type="text" id="tempat_digunakan" class="field-input" required>
+            </div>
+            <div class="field-group">
+                <label class="field-label">Peralatan ICT Dan Kuantiti *</label>
                 <div id="alatContainer">
                     <div class="alat-row">
                         <select class="field-select alat-select" required>
@@ -100,10 +103,6 @@
             </div>
 
             <div class="field-group">
-                <label class="field-label" for="tempat_digunakan">Tempat Digunakan *</label>
-                <input type="text" id="tempat_digunakan" class="field-input" required>
-            </div>
-            <div class="field-group">
                 <label class="field-label" for="tarikh_dipinjam">Tarikh Dipinjam *</label>
                 <input type="date" id="tarikh_dipinjam" class="field-input" required>
             </div>
@@ -113,14 +112,14 @@
             </div>
             <div class="field-group">
                 <label class="field-label" for="tujuan">Tujuan *</label>
-                <textarea id="tujuan" class="field-textarea" rows="3" required></textarea>
+                <textarea id="tujuan" class="field-textarea" rows="3" placeholder="-- Sila Isi Kegunaannya --" required></textarea>
             </div>
             <div class="field-group">
-                <label class="field-label" for="catatan">Catatan</label>
+                <label class="field-label" for="catatan">Catatan / Nota (Jika Perlu)</label>
                 <textarea id="catatan" class="field-textarea" rows="2"></textarea>
             </div>
             <div class="field-group">
-                <label class="field-label" for="lampiran_pdf">Lampiran PDF (Pilihan, Maks 5MB)</label>
+                <label class="field-label" for="lampiran_pdf">Lampiran PDF (Maks 5MB)</label>
                 <input type="file" id="lampiran_pdf" accept="application/pdf" class="field-input">
             </div>
 
