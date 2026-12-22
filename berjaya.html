@@ -42,10 +42,32 @@
         .summary-table th, .summary-table td { border: 1px solid #e2e2e2; padding: 9px 12px; text-align: left; vertical-align: top; }
         .summary-table th { width: 32%; background: #f4f5f4; text-transform: uppercase; font-size: 11.5px; color: #333; }
 
+        /* 3 butang: kiri Edit, tengah Kembali, kanan Semak */
+        .action-bar-3 {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 12px;
+            align-items: center;
+        }
         .action-bar { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
-        .btn { padding: 11px 22px; border-radius: 10px; border: 1.5px solid #444; font-size: 13.5px; font-weight: 800; cursor: pointer; text-decoration: none; color: #111; background: #fff; }
+        .btn {
+            padding: 11px 18px;
+            border-radius: 10px;
+            border: 1.5px solid #444;
+            font-size: 13.5px;
+            font-weight: 800;
+            cursor: pointer;
+            text-decoration: none;
+            color: #111;
+            background: #fff;
+            text-align: center;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+        }
         .btn-edit { background: #f4c430; }
-        .btn-back { background: #67B14E; }
+        .btn-back { background: #e5e7eb; }
+        .btn-semak { background: #67B14E; }
         .btn-save { background: #2b5b84; color: #fff; border-color: #1d405d; }
         .btn-cancel { background: #e5e7eb; }
 
@@ -67,6 +89,10 @@
         .btn-add { background: #fff; border: 1px solid #555; border-radius: 8px; padding: 8px 14px; font-weight: bold; cursor: pointer; }
         .btn-remove { background: #dc3545; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: bold; cursor: pointer; }
         .note-warn { font-size: 12px; color: #333; margin-top: 10px; text-align: center; }
+
+        @media (max-width: 560px) {
+            .action-bar-3 { grid-template-columns: 1fr; }
+        }
     </style>
 </head>
 <body>
@@ -87,7 +113,7 @@
         <h1 class="title-ok">Permohonan Berjaya Dihantar</h1>
         <p class="ref-line">
             <strong>No. Rujukan:</strong> <span id="resRujukan">-</span><br>
-            <small>Simpan no. rujukan ini untuk menyemak status di halaman <a href="semak.html">Semak Status</a>.</small>
+            <small>Simpan no. rujukan ini untuk menyemak status di halaman <a id="linkSemakInline" href="semak.html">Semak Status</a>.</small>
         </p>
 
         <table class="summary-table">
@@ -105,9 +131,10 @@
             </tbody>
         </table>
 
-        <div class="action-bar">
+        <div class="action-bar-3">
             <button type="button" class="btn btn-edit" onclick="bukaEdit()">Edit</button>
             <button type="button" class="btn btn-back" onclick="kembaliBorangKosong()">Kembali</button>
+            <a id="btnSemak" class="btn btn-semak" href="semak.html">Semak</a>
         </div>
 
         <div id="editPanel" class="edit-panel">
@@ -201,6 +228,13 @@ function paksaHurufBesar(el) {
     }
 }
 
+function kemasKiniPautanSemak(noRujukan) {
+    const ref = String(noRujukan || "").trim();
+    const url = ref ? `semak.html?q=${encodeURIComponent(ref)}` : "semak.html";
+    document.getElementById("btnSemak").href = url;
+    document.getElementById("linkSemakInline").href = url;
+}
+
 function muatData() {
     let raw = null;
     try { raw = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null"); } catch (_) {}
@@ -217,14 +251,17 @@ function muatData() {
 }
 
 function renderRingkasan(d) {
-    document.getElementById("resRujukan").textContent = d.no_rujukan || "-";
+    const ref = d.no_rujukan || "-";
+    document.getElementById("resRujukan").textContent = ref;
+    kemasKiniPautanSemak(ref === "-" ? "" : ref);
+
     document.getElementById("v_nama").textContent = d.nama_pemohon || "-";
     document.getElementById("v_unit").textContent = d.unit || "-";
     document.getElementById("v_jawatan").textContent = d.jawatan || "-";
     document.getElementById("v_tempat").textContent = d.tempat_digunakan || "-";
     document.getElementById("v_alat").textContent = d.peralatan ? `${d.peralatan} (Jumlah: ${d.kuantiti || "-"})` : "-";
-    document.getElementById("v_pinjam").textContent = formatTarikhMY ? formatTarikhMY(d.tarikh_dipinjam) : (d.tarikh_dipinjam || "-");
-    document.getElementById("v_pulang").textContent = formatTarikhMY ? formatTarikhMY(d.tarikh_dijangka_pulang) : (d.tarikh_dijangka_pulang || "-");
+    document.getElementById("v_pinjam").textContent = typeof formatTarikhMY === "function" ? formatTarikhMY(d.tarikh_dipinjam) : (d.tarikh_dipinjam || "-");
+    document.getElementById("v_pulang").textContent = typeof formatTarikhMY === "function" ? formatTarikhMY(d.tarikh_dijangka_pulang) : (d.tarikh_dijangka_pulang || "-");
     document.getElementById("v_tujuan").textContent = d.tujuan || "-";
     document.getElementById("v_catatan").textContent = d.catatan || "-";
     document.getElementById("v_pdf").textContent = d.lampiran_nama || (d.lampiran_pdf ? "Lampiran PDF dimuat naik" : "-");
