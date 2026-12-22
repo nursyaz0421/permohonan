@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Permohonan Pergerakan Pinjaman Aset Alih</title>
     <style>
-        * { box-sizing: border-box; }
+- { box-sizing: border-box; }
         body { margin: 0; padding: 18px 14px 40px; font-family: Arial, Helvetica, sans-serif; background: #FCFAFA; color: #111; }
         .page-container { width: 100%; max-width: 1120px; margin: 0 auto; }
         .top-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
@@ -99,7 +99,6 @@
                             <option>HEADPHONE</option>
                         </select>
                         <input type="number" class="field-input alat-qty" min="1" value="1" required>
-                        <button type="button" class="btn-remove" onclick="removeRow(this)">X</button>
                     </div>
                 </div>
                 <button type="button" class="btn-add" onclick="addRow()">+ Tambah Peralatan</button>
@@ -143,8 +142,6 @@
 
 <script src="config.js"></script>
 <script>
-const STORAGE_KEY = "last_permohonan_ict";
-
 function paksaHurufBesar(el) {
     if (!el) return;
     const asal = el.value;
@@ -277,15 +274,14 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
             alert("Ralat: " + (res.message || "Gagal menghantar permohonan."));
             return;
         }
-
-        const rekodDisimpan = {
-            id: res.id || "",
-            no_rujukan: res.no_rujukan || "",
-            ...payload
-        };
-        delete rekodDisimpan.lampiran_base64;
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(rekodDisimpan));
-        window.location.href = `berjaya.html?ref=${encodeURIComponent(res.no_rujukan || "")}`;
+        document.getElementById("resRujukan").textContent = res.no_rujukan;
+        document.getElementById("resultBox").style.display = "block";
+        document.getElementById("borangForm").reset();
+        const alatContainer = document.getElementById("alatContainer");
+        while (alatContainer.children.length > 1) {
+            alatContainer.removeChild(alatContainer.lastElementChild);
+        }
+        document.getElementById("resultBox").scrollIntoView({ behavior: "smooth" });
     } catch (err) {
         alert("Ralat sambungan: " + err.message);
     } finally {
@@ -314,4 +310,4 @@ document.addEventListener("DOMContentLoaded", function () {
 });
 </script>
 </body>
-</html>
+</html> (tukarkan borang.html)
