@@ -132,7 +132,7 @@ async function loadRekod() {
             <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
             <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}<br><small>${escapeHtml(r.jawatan)}</small></td>
             <td class="nowrap">${escapeHtml(r.unit)}</td>
-            <td class="col-aset">${escapeHtml(r.peralatan || "-")}</td>
+            <td class="col-aset">${escapeHtml(r.peralatan)}</td>
             <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
             <td>${escapeHtml(r.tempat_digunakan)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
