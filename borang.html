@@ -36,7 +36,7 @@
     <header class="top-header">
         <div class="brand-left">
             <img src="icon/logo.png" alt="Logo" class="brand-logo">
-            <div class="brand-title">Unit ICT<br>Google Sheets</div>
+            <div class="brand-title">PEJABAT DAERAH DAN TANAH KUALA LANGAT</div>
         </div>
         <div class="quick-icons">
             <a href="semak.html" class="icon-btn" title="Semak Status"><img src="icon/search.png" class="icon-img" alt="Semak"></a>
@@ -242,6 +242,26 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
         btn.textContent = "HANTAR PERMOHONAN";
     }
 });
+
+        document.addEventListener("DOMContentLoaded", function () {
+        const dateInputs = document.querySelectorAll('input[type="date"]');
+
+        dateInputs.forEach(function (input) {
+            function bukaKalendar() {
+                if (typeof input.showPicker === "function") {
+                    try {
+                        input.showPicker();
+                    } catch (err) {
+                        // Abaikan jika pelayar menyekat showPicker
+                    }
+                }
+            }
+
+            input.addEventListener("click", bukaKalendar);
+            input.addEventListener("focus", bukaKalendar);
+        });
+    });
+    
 </script>
 </body>
 </html>
