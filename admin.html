@@ -42,14 +42,29 @@
         <table>
             <thead>
                 <tr>
-                    <th>No. Rujukan</th>
-                    <th>Pemohon</th>
-                    <th>Unit</th>
-                    <th>Peralatan</th>
-                    <th>Tarikh Pinjam</th>
-                    <th>Status</th>
-                    <th>Penghantaran</th>
-                    <th>Tindakan</th>
+                    <tr>
+                        <th rowspan="2" class="nowrap">NO. RUJUKAN</th>
+                        <th rowspan="2" class="col-pemohon">PEMOHON</th>
+                        <th rowspan="2" class="nowrap">UNIT</th>
+                        <th rowspan="2" class="col-aset">KETERANGAN ASET</th>
+                        <th rowspan="2">TEMPAT DIGUNAKAN</th>
+                        <th colspan="2">TARIKH</th>
+                        <th rowspan="2" class="nowrap">STATUS KELULUSAN</th>
+                        <th rowspan="2" class="col-pelulus">MAKLUMAT PELULUS</th>
+                        <th colspan="2">TARIKH</th>
+                        <th rowspan="2" class="nowrap">STATUS PENGHANTARAN</th>
+                        <th rowspan="2" class="col-penerima">MAKLUMAT PENERIMA</th>
+                        <th rowspan="2" class="nowrap">NO. SIRI PENDAFTARAN (LAPTOP)</th>
+                        <th rowspan="2" class="col-tujuan">TUJUAN</th>
+                        <th rowspan="2" class="col-catatan">CATATAN</th>
+                        <th rowspan="2" class="col-catatan">CATATAN ADMIN</th>
+                        <th rowspan="2"></th>
+                    </tr>
+                    <tr>
+                        <th class="nowrap">DIPINJAM</th>
+                        <th class="nowrap">DIJANGKA PULANG</th>
+                        <th class="nowrap">DIKELUARKAN</th>
+                        <th class="nowrap">DITERIMA</th>
                 </tr>
             </thead>
             <tbody id="tbodyRekod">
@@ -99,12 +114,15 @@ async function loadRekod() {
     }
     tbody.innerHTML = rowsCache.map(r => `
         <tr>
-            <td><strong>${escapeHtml(r.no_rujukan)}</strong></td>
-            <td>${escapeHtml(r.nama_pemohon)}<br><small>${escapeHtml(r.jawatan)}</small></td>
-            <td>${escapeHtml(r.unit)}</td>
-            <td>${escapeHtml(r.peralatan)}</td>
-            <td>${formatTarikhMY(r.tarikh_dipinjam)}</td>
-            <td>${escapeHtml(r.status || "BAHARU")}</td>
+            <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
+            <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}<br><small>${escapeHtml(r.jawatan)}</small></td>
+            <td class="nowrap">${escapeHtml(r.unit)}</td>
+            <td class="col-aset">${escapeHtml(r.peralatan)}</td>
+            <td>${escapeHtml(r.tempat_digunakan)}</td>
+            <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
+            <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
+            <td class="nowrap">${escapeHtml(r.status || "BAHARU")}</td>
+            <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh)}</td>
             <td>${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
             <td><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
         </tr>
