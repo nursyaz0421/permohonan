@@ -4,94 +4,279 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="icon/logo.png">
-    <title>Laporan Bulanan Pinjaman ICT</title>
+    <title>Laporan Bulanan ICT</title>
     <style>
         * { box-sizing: border-box; }
         body { margin: 0; padding: 18px 14px 40px; font-family: Arial, Helvetica, sans-serif; background: #FCFAFA; color: #111; }
-        .page-container { max-width: 1120px; margin: 0 auto; }
-        .top-bar { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-        .btn { padding: 8px 14px; border-radius: 8px; border: 1px solid #444; background: #fff; font-weight: bold; text-decoration: none; color: #111; cursor: pointer; }
-        table { width: 100%; border-collapse: collapse; background: #fff; font-size: 13px; margin-top: 14px; }
-        th, td { border: 1px solid #ccc; padding: 8px 10px; text-align: left; }
-        th { background: #222; color: #fff; }
-        @media print { .no-print { display: none; } }
+        .page-container { max-width: 1280px; margin: 0 auto; }
+        .top-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
+        .brand-left { display: flex; align-items: center; gap: 10px; }
+        .brand-logo { width: 42px; height: 42px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; border: 1px solid #ddd; }
+        .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+        .btn { padding: 9px 14px; border-radius: 8px; border: 1px solid #444; background: #fff; font-weight: bold; text-decoration: none; color: #111; cursor: pointer; font-size: 13px; display: inline-block; }
+        .btn-green { background: #67B14E; }
+        .filter-card { background: #fff; border: 1px solid #ddd; border-radius: 14px; padding: 16px; margin-bottom: 16px; display: flex; gap: 10px; flex-wrap: wrap; align-items: end; }
+        .field { display: flex; flex-direction: column; gap: 5px; }
+        .field label { font-size: 12px; font-weight: bold; text-transform: uppercase; }
+        .field input { padding: 9px 12px; border-radius: 8px; border: 1px solid #777; background: #EFEFEF; font-size: 13.5px; }
+        .summary-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr)); gap: 12px; margin-bottom: 16px; }
+        .stat-card { background: #fff; border: 1px solid #ddd; border-radius: 14px; padding: 16px; }
+        .stat-label { font-size: 11.5px; font-weight: bold; text-transform: uppercase; color: #555; }
+        .stat-value { font-size: 26px; font-weight: 800; margin-top: 6px; }
+        .charts-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 14px; margin-bottom: 18px; }
+        .chart-card { background: #fff; border: 1px solid #ddd; border-radius: 14px; padding: 16px; }
+        .chart-card h3 { margin: 0 0 12px; font-size: 14px; text-transform: uppercase; }
+        .chart-box { position: relative; height: 280px; }
+        .table-wrap { overflow-x: auto; background: #fff; border-radius: 14px; border: 1px solid #ddd; }
+        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+        th, td { padding: 9px 10px; border: 1px solid #e2e2e2; text-align: left; vertical-align: top; }
+        th { background: #222; color: #fff; text-transform: uppercase; font-size: 11px; white-space: nowrap; text-align: center; }
+        .nowrap { white-space: nowrap; }
+        .center { text-align: center; }
+        @media print {
+            .toolbar, .filter-card, .no-print { display: none !important; }
+            body { background: #fff; padding: 0; }
+        }
     </style>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
 </head>
 <body>
 <div class="page-container">
-    <div class="top-bar no-print">
-        <div style="display:flex; gap:8px; align-items:center;">
-            <a href="admin.html" class="btn">← Admin</a>
-            <input type="month" id="bulanInput" class="btn">
-            <button type="button" class="btn" onclick="loadLaporan()">Jana Laporan</button>
+    <header class="top-header">
+        <div class="brand-left">
+            <img src="icon/logo.png" alt="Logo" class="brand-logo">
+            <div>
+                <div style="font-weight:800; font-size:15px;">LAPORAN BULANAN ASET ICT</div>
+                <div id="adminLabel" style="font-size:12px; color:#555;">Memuatkan...</div>
+            </div>
         </div>
-        <button type="button" class="btn" onclick="window.print()">Cetak / PDF</button>
+        <div class="toolbar">
+            <a href="admin.html" class="btn">← Panel Admin</a>
+            <a href="borang.html" class="btn">Borang</a>
+            <button type="button" class="btn" onclick="exportReportCsv()">Export CSV</button>
+            <button type="button" class="btn btn-green" onclick="window.print()">Cetak / PDF</button>
+        </div>
+    </header>
+
+    <form id="filterForm" class="filter-card">
+        <div class="field">
+            <label for="bulanInput">Bulan (YYYY-MM)</label>
+            <input type="month" id="bulanInput">
+        </div>
+        <button type="submit" class="btn btn-green">Tapis Laporan</button>
+        <button type="button" class="btn" onclick="resetBulan()">Semua Bulan</button>
+    </form>
+
+    <div class="summary-grid">
+        <div class="stat-card">
+            <div class="stat-label">Jumlah Permohonan</div>
+            <div id="statTotal" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Baharu</div>
+            <div id="statBaharu" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Diluluskan</div>
+            <div id="statLulus" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Ditolak</div>
+            <div id="statTolak" class="stat-value">0</div>
+        </div>
+        <div class="stat-card">
+            <div class="stat-label">Dipulangkan</div>
+            <div id="statPulang" class="stat-value">0</div>
+        </div>
     </div>
 
-    <h2 id="tajukLaporan" style="text-align:center; text-transform:uppercase;">Laporan Bulanan Permohonan ICT</h2>
-    <div id="ringkasanUnit" style="background:#fff; padding:14px; border:1px solid #ddd; border-radius:10px;"></div>
+    <div class="charts-grid">
+        <div class="chart-card">
+            <h3>Graf Status Permohonan</h3>
+            <div class="chart-box">
+                <canvas id="chartStatus"></canvas>
+            </div>
+        </div>
+        <div class="chart-card">
+            <h3>Graf Permohonan Mengikut Unit</h3>
+            <div class="chart-box">
+                <canvas id="chartUnit"></canvas>
+            </div>
+        </div>
+    </div>
 
-    <table>
-        <thead>
-            <tr>
-                <th>Bil</th>
-                <th>No. Rujukan</th>
-                <th>Pemohon</th>
-                <th>Unit</th>
-                <th>Peralatan</th>
-                <th>Tarikh Pinjam</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody id="tbodyLaporan"></tbody>
-    </table>
+    <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>NO. RUJUKAN</th>
+                    <th>PEMOHON</th>
+                    <th>UNIT</th>
+                    <th>PERALATAN</th>
+                    <th>KUANTITI</th>
+                    <th>TEMPAT DIGUNAKAN</th>
+                    <th>TARIKH PINJAM</th>
+                    <th>DIJANGKA PULANG</th>
+                    <th>STATUS</th>
+                    <th>DILULUSKAN OLEH</th>
+                    <th>PENGHANTARAN</th>
+                    <th>NO. SIRI LAPTOP</th>
+                </tr>
+            </thead>
+            <tbody id="tbodyLaporan">
+                <tr><td colspan="12" class="center">Memuatkan laporan...</td></tr>
+            </tbody>
+        </table>
+    </div>
 </div>
+
 <script src="config.js"></script>
 <script>
 const session = requireAdminOrRedirect();
-const UNIT_RASMI = [
-    "PEMBANGUNAN","PENTADBIRAN & KEWANGAN","PEMBANGUNAN TANAH","PELUPUSAN TANAH",
-    "PENDAFTARAN","PELAN","TEKNOLOGI MAKLUMAT","PENGUATKUASAAN","MAJLIS DAN KERAIAN",
-    "PERUNDANGAN","HASIL","INTEGRITI","KESELAMATAN","PROGRAM KUALITI","AGENSI LUAR","OBD"
-];
+let reportRows = [];
+let statusChartInstance = null;
+let unitChartInstance = null;
 
-const now = new Date();
-const defaultYM = `${now.getFullYear()}-${String(now.getMonth()+1).padStart(2,"0")}`;
-document.getElementById("bulanInput").value = defaultYM;
-
-async function loadLaporan() {
-    if (!session) return;
-    const bulan = document.getElementById("bulanInput").value;
-    document.getElementById("tajukLaporan").textContent = `Laporan Bulanan Permohonan ICT (${bulan})`;
-    const res = await apiGet({ action: "report", token: session.token, bulan });
-    const tbody = document.getElementById("tbodyLaporan");
-    if (!res.ok) {
-        tbody.innerHTML = `<tr><td colspan="7">Ralat: ${escapeHtml(res.message)}</td></tr>`;
-        return;
-    }
-    const rows = res.data || [];
-    const kira = Object.fromEntries(UNIT_RASMI.map(u => [u, 0]));
-    rows.forEach(r => {
-        const u = String(r.unit || "").trim().toUpperCase();
-        if (kira[u] !== undefined) kira[u]++;
+function countBy(arr, getter) {
+    const map = {};
+    arr.forEach(item => {
+        const key = String(getter(item) || "TIDAK DINYATAKAN").trim() || "TIDAK DINYATAKAN";
+        map[key] = (map[key] || 0) + 1;
     });
-    document.getElementById("ringkasanUnit").innerHTML =
-        `<strong>Jumlah Permohonan:</strong> ${rows.length} | ` +
-        UNIT_RASMI.filter(u => kira[u] > 0).map(u => `${u}: <strong>${kira[u]}</strong>`).join(" • ");
-
-    tbody.innerHTML = rows.length ? rows.map((r, i) => `
-        <tr>
-            <td>${i + 1}</td>
-            <td>${escapeHtml(r.no_rujukan)}</td>
-            <td>${escapeHtml(r.nama_pemohon)}</td>
-            <td>${escapeHtml(r.unit)}</td>
-            <td>${escapeHtml(r.peralatan)}</td>
-            <td>${formatTarikhMY(r.tarikh_dipinjam)}</td>
-            <td>${escapeHtml(r.status || "BAHARU")}</td>
-        </tr>
-    `).join("") : `<tr><td colspan="7">Tiada rekod untuk bulan ini.</td></tr>`;
+    return map;
 }
-loadLaporan();
+
+function renderCharts(rows) {
+    if (typeof Chart === "undefined") return;
+
+    const statusCounts = {
+        BAHARU: rows.filter(r => String(r.status || "BAHARU").toUpperCase() === "BAHARU").length,
+        DILULUSKAN: rows.filter(r => String(r.status || "").toUpperCase() === "DILULUSKAN").length,
+        DITOLAK: rows.filter(r => String(r.status || "").toUpperCase() === "DITOLAK").length
+    };
+
+    const unitMap = countBy(rows, r => r.unit);
+    const unitLabels = Object.keys(unitMap);
+    const unitValues = unitLabels.map(k => unitMap[k]);
+
+    if (statusChartInstance) statusChartInstance.destroy();
+    if (unitChartInstance) unitChartInstance.destroy();
+
+    statusChartInstance = new Chart(document.getElementById("chartStatus"), {
+        type: "doughnut",
+        data: {
+            labels: ["Baharu", "Diluluskan", "Ditolak"],
+            datasets: [{
+                data: [statusCounts.BAHARU, statusCounts.DILULUSKAN, statusCounts.DITOLAK],
+                backgroundColor: ["#f0ad4e", "#67B14E", "#dc3545"]
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { position: "bottom" } }
+        }
+    });
+
+    unitChartInstance = new Chart(document.getElementById("chartUnit"), {
+        type: "bar",
+        data: {
+            labels: unitLabels.length ? unitLabels : ["Tiada Data"],
+            datasets: [{
+                label: "Bilangan Permohonan",
+                data: unitValues.length ? unitValues : [0],
+                backgroundColor: "#2b5c8f"
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            scales: { y: { beginAtZero: true, ticks: { precision: 0 } } },
+            plugins: { legend: { display: false } }
+        }
+    });
+}
+
+function updateSummary(rows) {
+    document.getElementById("statTotal").textContent = rows.length;
+    document.getElementById("statBaharu").textContent = rows.filter(r => String(r.status || "BAHARU").toUpperCase() === "BAHARU").length;
+    document.getElementById("statLulus").textContent = rows.filter(r => String(r.status || "").toUpperCase() === "DILULUSKAN").length;
+    document.getElementById("statTolak").textContent = rows.filter(r => String(r.status || "").toUpperCase() === "DITOLAK").length;
+    document.getElementById("statPulang").textContent = rows.filter(r => String(r.status_penghantaran || "").toUpperCase() === "DIPULANGKAN").length;
+}
+
+function exportReportCsv() {
+    if (!reportRows.length) return alert("Tiada data laporan untuk dieksport.");
+    const headers = [
+        "no_rujukan","nama_pemohon","unit","jawatan","peralatan","kuantiti",
+        "tempat_digunakan","tarikh_dipinjam","tarikh_dijangka_pulang","status",
+        "diluluskan_oleh","status_penghantaran","no_siri_pendaftaran"
+    ];
+    const lines = [headers.join(",")];
+    reportRows.forEach(r => {
+        lines.push(headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
+    });
+    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    const bulan = document.getElementById("bulanInput").value || "semua";
+    a.download = `laporan_ict_${bulan}.csv`;
+    a.click();
+}
+
+async function loadLaporan(bulan = "") {
+    if (!session) return;
+    document.getElementById("adminLabel").textContent = `Log masuk sebagai: ${session.admin?.nama_admin || "Admin"}`;
+    const tbody = document.getElementById("tbodyLaporan");
+    tbody.innerHTML = `<tr><td colspan="12" class="center">Memuatkan data laporan...</td></tr>`;
+
+    try {
+        const res = await apiGet({ action: "report", token: session.token, bulan });
+        if (!res.ok) {
+            tbody.innerHTML = `<tr><td colspan="12" class="center">Ralat: ${escapeHtml(res.message || "Gagal memuatkan laporan.")}</td></tr>`;
+            return;
+        }
+        reportRows = res.data || [];
+        updateSummary(reportRows);
+        renderCharts(reportRows);
+
+        if (!reportRows.length) {
+            tbody.innerHTML = `<tr><td colspan="12" class="center">Tiada rekod untuk tapisan ini.</td></tr>`;
+            return;
+        }
+
+        tbody.innerHTML = reportRows.map(r => `
+            <tr>
+                <td class="nowrap"><strong>${escapeHtml(r.no_rujukan || "-")}</strong></td>
+                <td>${escapeHtml(r.nama_pemohon || "-")}${r.jawatan ? `<br><small>${escapeHtml(r.jawatan)}</small>` : ""}</td>
+                <td class="nowrap">${escapeHtml(r.unit || "-")}</td>
+                <td>${escapeHtml(r.peralatan || "-")}</td>
+                <td class="center">${escapeHtml(r.kuantiti || "-")}</td>
+                <td>${escapeHtml(r.tempat_digunakan || "-")}</td>
+                <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
+                <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
+                <td class="nowrap">${escapeHtml(r.status || "BAHARU")}</td>
+                <td>${escapeHtml(r.diluluskan_oleh || "-")}</td>
+                <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
+                <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
+            </tr>
+        `).join("");
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="12" class="center">Ralat sambungan: ${escapeHtml(err.message)}</td></tr>`;
+    }
+}
+
+document.getElementById("filterForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    loadLaporan(document.getElementById("bulanInput").value);
+});
+
+function resetBulan() {
+    document.getElementById("bulanInput").value = "";
+    loadLaporan("");
+}
+
+loadLaporan("");
 </script>
 </body>
 </html>
