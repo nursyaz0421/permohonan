@@ -99,6 +99,7 @@
                             <option>HEADPHONE</option>
                         </select>
                         <input type="number" class="field-input alat-qty" min="1" value="1" required>
+                        <button type="button" class="btn-remove" onclick="removeRow(this)">X</button>
                     </div>
                 </div>
                 <button type="button" class="btn-add" onclick="addRow()">+ Tambah Peralatan</button>
@@ -142,6 +143,8 @@
 
 <script src="config.js"></script>
 <script>
+const STORAGE_KEY = "last_permohonan_ict";
+
 function paksaHurufBesar(el) {
     if (!el) return;
     const asal = el.value;
@@ -274,14 +277,15 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
             alert("Ralat: " + (res.message || "Gagal menghantar permohonan."));
             return;
         }
-        document.getElementById("resRujukan").textContent = res.no_rujukan;
-        document.getElementById("resultBox").style.display = "block";
-        document.getElementById("borangForm").reset();
-        const alatContainer = document.getElementById("alatContainer");
-        while (alatContainer.children.length > 1) {
-            alatContainer.removeChild(alatContainer.lastElementChild);
-        }
-        document.getElementById("resultBox").scrollIntoView({ behavior: "smooth" });
+
+        const rekodDisimpan = {
+            id: res.id || "",
+            no_rujukan: res.no_rujukan || "",
+            ...payload
+        };
+        delete rekodDisimpan.lampiran_base64;
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(rekodDisimpan));
+        window.location.href = `berjaya.html?ref=${encodeURIComponent(res.no_rujukan || "")}`;
     } catch (err) {
         alert("Ralat sambungan: " + err.message);
     } finally {
