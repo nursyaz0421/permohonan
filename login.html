@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="icon/logo.png">
+    <title>Log Masuk Admin</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 24px 14px; font-family: Arial, Helvetica, sans-serif; background: #FCFAFA; color: #111; }
+        .wrap { max-width: 440px; margin: 40px auto; background: #9B9692; border-radius: 24px; padding: 28px 24px; }
+        h1 { margin: 0 0 18px; text-align: center; font-size: 22px; text-transform: uppercase; }
+        label { display: block; font-size: 12.5px; font-weight: bold; margin-bottom: 6px; text-transform: uppercase; }
+        input { width: 100%; padding: 11px 12px; border-radius: 8px; border: 1px solid #666; margin-bottom: 14px; font-size: 14px; }
+        button { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #444; background: #67B14E; font-weight: 800; font-size: 14px; cursor: pointer; }
+        .msg { background: #ffe5e5; color: #900; padding: 10px 12px; border-radius: 8px; margin-bottom: 14px; display: none; }
+    </style>
+</head>
+<body>
+<div class="wrap">
+    <div style="text-align:center; margin-bottom:10px;"><img src="icon/logo.png" style="width:54px;height:54px;border-radius:50%;background:#fff;padding:4px;" alt="Logo"></div>
+    <h1>Log Masuk Admin</h1>
+    <div id="msg" class="msg"></div>
+    <form id="loginForm">
+        <label for="id_staf">ID Staf</label>
+        <input type="text" id="id_staf" required placeholder="ADMIN01">
+        <label for="kata_laluan">Kata Laluan</label>
+        <input type="password" id="kata_laluan" required placeholder="••••••••">
+        <button type="submit" id="btnLogin">LOG MASUK</button>
+    </form>
+    <p style="text-align:center; margin-top:16px;"><a href="borang.html" style="color:#111; font-weight:bold;">Kembali ke Borang</a></p>
+</div>
+<script src="config.js"></script>
+<script>
+const params = new URLSearchParams(location.search);
+if (params.get("timeout") === "1") {
+    const m = document.getElementById("msg");
+    m.textContent = "Sesi telah tamat tempoh. Sila log masuk semula.";
+    m.style.display = "block";
+}
+document.getElementById("loginForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("btnLogin");
+    const msg = document.getElementById("msg");
+    msg.style.display = "none";
+    btn.disabled = true;
+    try {
+        const res = await apiPost({
+            action: "login",
+            id_staf: document.getElementById("id_staf").value.trim(),
+            kata_laluan: document.getElementById("kata_laluan").value
+        });
+        if (!res.ok) {
+            msg.textContent = res.message || "Log masuk gagal.";
+            msg.style.display = "block";
+            return;
+        }
+        setAdminSession(res.token, res.admin);
+        window.location.href = "admin.html";
+    } catch (err) {
+        msg.textContent = "Ralat: " + err.message;
+        msg.style.display = "block";
+    } finally {
+        btn.disabled = false;
+    }
+});
+</script>
+</body>
+</html>

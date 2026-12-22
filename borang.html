@@ -1,0 +1,247 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="icon" type="image/png" href="icon/logo.png">
+    <title>Permohonan Pergerakan Pinjaman Aset Alih</title>
+    <style>
+        * { box-sizing: border-box; }
+        body { margin: 0; padding: 18px 14px 40px; font-family: Arial, Helvetica, sans-serif; background: #FCFAFA; color: #111; }
+        .page-container { width: 100%; max-width: 1120px; margin: 0 auto; }
+        .top-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+        .brand-left { display: flex; align-items: center; gap: 10px; }
+        .brand-logo { width: 44px; height: 44px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; }
+        .brand-title { font-size: 13px; font-weight: bold; text-transform: uppercase; line-height: 1.25; }
+        .quick-icons { display: flex; align-items: center; gap: 8px; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border: 1px solid #ddd; }
+        .icon-img { width: 24px; height: 24px; object-fit: contain; }
+        .main-title { text-align: center; font-size: 20px; font-weight: 800; text-transform: uppercase; margin: 12px 0 18px; }
+        .form-card { background: #9B9692; border-radius: 28px; padding: 24px 20px 26px; }
+        .field-group { margin-bottom: 14px; }
+        .field-label { display: block; font-size: 12.5px; font-weight: 800; text-transform: uppercase; margin-bottom: 6px; }
+        .field-input, .field-select, .field-textarea {
+            width: 100%; border: 1px solid #777; border-radius: 8px; background: #EFEFEF; padding: 10px 12px; font-size: 13.5px;
+        }
+        .alat-row { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; margin-bottom: 8px; }
+        .btn-add { background: #fff; border: 1px solid #555; border-radius: 8px; padding: 8px 14px; font-weight: bold; cursor: pointer; }
+        .btn-remove { background: #dc3545; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: bold; cursor: pointer; }
+        .btn-submit { background: #67B14E; color: #111; border: 1.5px solid #444; border-radius: 10px; padding: 11px 28px; font-size: 14px; font-weight: 800; cursor: pointer; }
+        .result-box { display: none; margin-top: 18px; background: #fff; border-radius: 16px; padding: 20px; border: 2px solid #67B14E; }
+        .footer-tengah { margin-top: 36px; padding: 16px 0; border-top: 1px solid #ddd; text-align: center; font-size: 13px; color: #555; }
+    </style>
+</head>
+<body>
+<div class="page-container">
+    <header class="top-header">
+        <div class="brand-left">
+            <img src="icon/logo.png" alt="Logo" class="brand-logo">
+            <div class="brand-title">Unit ICT<br>Google Sheets</div>
+        </div>
+        <div class="quick-icons">
+            <a href="semak.html" class="icon-btn" title="Semak Status"><img src="icon/search.png" class="icon-img" alt="Semak"></a>
+            <a href="login.html" class="icon-btn" title="Log Masuk Admin"><img src="icon/pengguna.png" class="icon-img" alt="Admin"></a>
+        </div>
+    </header>
+
+    <h1 class="main-title">Borang Permohonan Pergerakan / Pinjaman Aset Alih ICT</h1>
+
+    <div class="form-card">
+        <form id="borangForm">
+            <div class="field-group">
+                <label class="field-label" for="nama_pemohon">Nama Pemohon *</label>
+                <input type="text" id="nama_pemohon" class="field-input" required>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="unit">Unit / Bahagian *</label>
+                <select id="unit" class="field-select" required>
+                    <option value="">-- Pilih Unit --</option>
+                    <option>PEMBANGUNAN</option>
+                    <option>PENTADBIRAN &amp; KEWANGAN</option>
+                    <option>PEMBANGUNAN TANAH</option>
+                    <option>PELUPUSAN TANAH</option>
+                    <option>PENDAFTARAN</option>
+                    <option>PELAN</option>
+                    <option>TEKNOLOGI MAKLUMAT</option>
+                    <option>PENGUATKUASAAN</option>
+                    <option>MAJLIS DAN KERAIAN</option>
+                    <option>PERUNDANGAN</option>
+                    <option>HASIL</option>
+                    <option>INTEGRITI</option>
+                    <option>KESELAMATAN</option>
+                    <option>PROGRAM KUALITI</option>
+                    <option>AGENSI LUAR</option>
+                    <option>OBD</option>
+                </select>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="jawatan">Jawatan *</label>
+                <input type="text" id="jawatan" class="field-input" required>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label">Peralatan ICT &amp; Kuantiti *</label>
+                <div id="alatContainer">
+                    <div class="alat-row">
+                        <select class="field-select alat-select" required>
+                            <option value="">-- Pilih Peralatan --</option>
+                            <option>LAPTOP</option>
+                            <option>PROJEKTOR</option>
+                            <option>KABEL HDMI</option>
+                            <option>EXTENSION WIRE</option>
+                            <option>CAMERA / WEBCAM</option>
+                            <option>SPEAKER</option>
+                            <option>HEADPHONE</option>
+                        </select>
+                        <input type="number" class="field-input alat-qty" min="1" value="1" required>
+                        <button type="button" class="btn-remove" onclick="removeRow(this)">X</button>
+                    </div>
+                </div>
+                <button type="button" class="btn-add" onclick="addRow()">+ Tambah Peralatan</button>
+            </div>
+
+            <div class="field-group">
+                <label class="field-label" for="tempat_digunakan">Tempat Digunakan *</label>
+                <input type="text" id="tempat_digunakan" class="field-input" required>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="tarikh_dipinjam">Tarikh Dipinjam *</label>
+                <input type="date" id="tarikh_dipinjam" class="field-input" required>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="tarikh_dijangka_pulang">Tarikh Dijangka Pulang *</label>
+                <input type="date" id="tarikh_dijangka_pulang" class="field-input" required>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="tujuan">Tujuan *</label>
+                <textarea id="tujuan" class="field-textarea" rows="3" required></textarea>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="catatan">Catatan</label>
+                <textarea id="catatan" class="field-textarea" rows="2"></textarea>
+            </div>
+            <div class="field-group">
+                <label class="field-label" for="lampiran_pdf">Lampiran PDF (Pilihan, Maks 5MB)</label>
+                <input type="file" id="lampiran_pdf" accept="application/pdf" class="field-input">
+            </div>
+
+            <div style="text-align:center; margin-top:18px;">
+                <button type="submit" id="btnHantar" class="btn-submit">HANTAR PERMOHONAN</button>
+            </div>
+        </form>
+    </div>
+
+    <div id="resultBox" class="result-box">
+        <h3 style="margin-top:0; color:#1f6f2c;">Permohonan Berjaya Dihantar!</h3>
+        <p><strong>No. Rujukan:</strong> <span id="resRujukan"></span></p>
+        <p>Simpan no. rujukan ini untuk menyemak status di halaman <a href="semak.html">Semak Status</a>.</p>
+    </div>
+
+    <footer class="footer-tengah">Sistem Borang Permohonan ICT (Google Sheets)</footer>
+</div>
+
+<script src="config.js"></script>
+<script>
+function addRow() {
+    const c = document.getElementById("alatContainer");
+    const div = document.createElement("div");
+    div.className = "alat-row";
+    div.innerHTML = `
+        <select class="field-select alat-select" required>
+            <option value="">-- Pilih Peralatan --</option>
+            <option>LAPTOP</option><option>PROJEKTOR</option><option>KABEL HDMI</option>
+            <option>EXTENSION WIRE</option><option>CAMERA / WEBCAM</option><option>SPEAKER</option><option>HEADPHONE</option>
+        </select>
+        <input type="number" class="field-input alat-qty" min="1" value="1" required>
+        <button type="button" class="btn-remove" onclick="removeRow(this)">X</button>
+    `;
+    c.appendChild(div);
+}
+function removeRow(btn) {
+    const c = document.getElementById("alatContainer");
+    if (c.children.length > 1) btn.parentElement.remove();
+}
+
+function fileToBase64(file) {
+    return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+            const parts = String(reader.result).split(",");
+            resolve(parts[1] || "");
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+    });
+}
+
+document.getElementById("borangForm").addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const btn = document.getElementById("btnHantar");
+    btn.disabled = true;
+    btn.textContent = "MENGHANTAR...";
+
+    try {
+        const rows = [...document.querySelectorAll(".alat-row")];
+        const labels = [];
+        let totalQty = 0;
+        rows.forEach(r => {
+            const alat = r.querySelector(".alat-select").value.trim();
+            const qty = parseInt(r.querySelector(".alat-qty").value, 10) || 0;
+            if (alat && qty >= 1) {
+                labels.push(`${alat} (${qty})`);
+                totalQty += qty;
+            }
+        });
+        if (!labels.length || totalQty < 1) {
+            alert("Sila pilih sekurang-kurangnya satu peralatan.");
+            return;
+        }
+
+        let lampiranBase64 = "";
+        let lampiranNama = "";
+        const fileInput = document.getElementById("lampiran_pdf");
+        if (fileInput.files && fileInput.files[0]) {
+            const f = fileInput.files[0];
+            if (f.size > 5 * 1024 * 1024) {
+                alert("Saiz fail PDF melebihi 5 MB.");
+                return;
+            }
+            lampiranBase64 = await fileToBase64(f);
+            lampiranNama = f.name;
+        }
+
+        const payload = {
+            action: "submit",
+            nama_pemohon: document.getElementById("nama_pemohon").value.trim(),
+            unit: document.getElementById("unit").value.trim(),
+            jawatan: document.getElementById("jawatan").value.trim(),
+            peralatan: labels.join(", "),
+            kuantiti: totalQty,
+            tempat_digunakan: document.getElementById("tempat_digunakan").value.trim(),
+            tarikh_dipinjam: document.getElementById("tarikh_dipinjam").value,
+            tarikh_dijangka_pulang: document.getElementById("tarikh_dijangka_pulang").value,
+            tujuan: document.getElementById("tujuan").value.trim(),
+            catatan: document.getElementById("catatan").value.trim(),
+            lampiran_base64: lampiranBase64,
+            lampiran_nama: lampiranNama
+        };
+
+        const res = await apiPost(payload);
+        if (!res.ok) {
+            alert("Ralat: " + (res.message || "Gagal menghantar permohonan."));
+            return;
+        }
+        document.getElementById("resRujukan").textContent = res.no_rujukan;
+        document.getElementById("resultBox").style.display = "block";
+        document.getElementById("borangForm").reset();
+        document.getElementById("resultBox").scrollIntoView({ behavior: "smooth" });
+    } catch (err) {
+        alert("Ralat sambungan: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "HANTAR PERMOHONAN";
+    }
+});
+</script>
+</body>
+</html>
