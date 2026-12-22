@@ -23,6 +23,8 @@
         .field-input, .field-select, .field-textarea {
             width: 100%; border: 1px solid #777; border-radius: 8px; background: #EFEFEF; padding: 10px 12px; font-size: 13.5px;
         }
+        .auto-upper { text-transform: uppercase; }
+        .auto-upper::placeholder { text-transform: none; }
         .alat-row { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; margin-bottom: 8px; }
         .btn-add { background: #fff; border: 1px solid #555; border-radius: 8px; padding: 8px 14px; font-weight: bold; cursor: pointer; }
         .btn-remove { background: #dc3545; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: bold; cursor: pointer; }
@@ -50,7 +52,7 @@
         <form id="borangForm">
             <div class="field-group">
                 <label class="field-label" for="nama_pemohon">Nama Pemohon *</label>
-                <input type="text" id="nama_pemohon" class="field-input" placeholder="-- Sila Isi Nama Penuh --" required>
+                <input type="text" id="nama_pemohon" class="field-input auto-upper" placeholder="-- Sila Isi Nama Penuh --" required>
             </div>
             <div class="field-group">
                 <label class="field-label" for="unit">Unit / Bahagian *</label>
@@ -76,11 +78,11 @@
             </div>
             <div class="field-group">
                 <label class="field-label" for="jawatan">Jawatan *</label>
-                <input type="text" id="jawatan" class="field-input" placeholder="-- Sila Isi Jawatan --" required>
+                <input type="text" id="jawatan" class="field-input auto-upper" placeholder="-- Sila Isi Jawatan --" required>
             </div>
             <div class="field-group">
                 <label class="field-label" for="tempat_digunakan">Tempat Digunakan *</label>
-                <input type="text" id="tempat_digunakan" class="field-input" required>
+                <input type="text" id="tempat_digunakan" class="field-input auto-upper" required>
             </div>
             <div class="field-group">
                 <label class="field-label">Peralatan ICT Dan Kuantiti *</label>
@@ -112,11 +114,11 @@
             </div>
             <div class="field-group">
                 <label class="field-label" for="tujuan">Tujuan *</label>
-                <textarea id="tujuan" class="field-textarea" rows="3" placeholder="-- Sila Isi Kegunaannya --" required></textarea>
+                <textarea id="tujuan" class="field-textarea auto-upper" rows="3" placeholder="-- Sila Isi Kegunaannya --" required></textarea>
             </div>
             <div class="field-group">
                 <label class="field-label" for="catatan">Catatan / Nota (Jika Perlu)</label>
-                <textarea id="catatan" class="field-textarea" rows="2"></textarea>
+                <textarea id="catatan" class="field-textarea auto-upper" rows="2"></textarea>
             </div>
             <div class="field-group">
                 <label class="field-label" for="lampiran_pdf">Lampiran PDF (Maks 5MB)</label>
@@ -140,6 +142,39 @@
 
 <script src="config.js"></script>
 <script>
+function paksaHurufBesar(el) {
+    if (!el) return;
+    const asal = el.value;
+    const besar = asal.toUpperCase();
+    if (asal === besar) return;
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    el.value = besar;
+    if (typeof start === "number" && typeof end === "number") {
+        try {
+            el.setSelectionRange(start, end);
+        } catch (err) {
+            // Abaikan jika jenis input tidak menyokong selectionRange
+        }
+    }
+}
+
+function pasangAutoHurufBesar() {
+    const form = document.getElementById("borangForm");
+    const handler = (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("auto-upper")) {
+            paksaHurufBesar(e.target);
+        }
+    };
+    form.addEventListener("input", handler);
+    form.addEventListener("change", handler);
+    form.addEventListener("paste", (e) => {
+        if (e.target && e.target.classList && e.target.classList.contains("auto-upper")) {
+            setTimeout(() => paksaHurufBesar(e.target), 0);
+        }
+    });
+}
+
 function addRow() {
     const c = document.getElementById("alatContainer");
     const div = document.createElement("div");
@@ -180,6 +215,8 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
     btn.textContent = "MENGHANTAR...";
 
     try {
+        document.querySelectorAll("#borangForm .auto-upper").forEach(paksaHurufBesar);
+
         const tarikhPinjam = document.getElementById("tarikh_dipinjam").value;
         const tarikhPulang = document.getElementById("tarikh_dijangka_pulang").value;
         if (tarikhPinjam && tarikhPulang && tarikhPulang < tarikhPinjam) {
@@ -218,16 +255,16 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
 
         const payload = {
             action: "submit",
-            nama_pemohon: document.getElementById("nama_pemohon").value.trim(),
+            nama_pemohon: document.getElementById("nama_pemohon").value.trim().toUpperCase(),
             unit: document.getElementById("unit").value.trim(),
-            jawatan: document.getElementById("jawatan").value.trim(),
+            jawatan: document.getElementById("jawatan").value.trim().toUpperCase(),
             peralatan: labels.join(", "),
             kuantiti: totalQty,
-            tempat_digunakan: document.getElementById("tempat_digunakan").value.trim(),
+            tempat_digunakan: document.getElementById("tempat_digunakan").value.trim().toUpperCase(),
             tarikh_dipinjam: tarikhPinjam,
             tarikh_dijangka_pulang: tarikhPulang,
-            tujuan: document.getElementById("tujuan").value.trim(),
-            catatan: document.getElementById("catatan").value.trim(),
+            tujuan: document.getElementById("tujuan").value.trim().toUpperCase(),
+            catatan: document.getElementById("catatan").value.trim().toUpperCase(),
             lampiran_base64: lampiranBase64,
             lampiran_nama: lampiranNama
         };
@@ -254,6 +291,8 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
 });
 
 document.addEventListener("DOMContentLoaded", function () {
+    pasangAutoHurufBesar();
+
     const dateInputs = document.querySelectorAll('input[type="date"]');
     dateInputs.forEach(function (input) {
         function bukaKalendar() {
