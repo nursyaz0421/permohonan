@@ -27,6 +27,7 @@
         .col-penerima { min-width: 150px; }
         .col-tujuan { min-width: 160px; }
         .col-catatan { min-width: 140px; }
+        .col-pdf { text-align: center; white-space: nowrap; }
     </style>
 </head>
 <body>
@@ -68,7 +69,7 @@
                     <th rowspan="2" class="col-tujuan">TUJUAN</th>
                     <th rowspan="2" class="col-catatan">CATATAN</th>
                     <th rowspan="2" class="col-catatan">CATATAN ADMIN</th>
-                    <th rowspan="2" class="col-pdf">LAMPIRAN PDF</th>                    
+                    <th rowspan="2" class="col-pdf">LAMPIRAN PDF</th>
                     <th rowspan="2" class="nowrap">TINDAKAN</th>
                 </tr>
                 <tr>
@@ -79,7 +80,7 @@
                 </tr>
             </thead>
             <tbody id="tbodyRekod">
-                <tr><td colspan="20" style="text-align:center;">Memuatkan data dari Google Sheets...</td></tr>
+                <tr><td colspan="21" style="text-align:center;">Memuatkan data dari Google Sheets...</td></tr>
             </tbody>
         </table>
     </div>
@@ -120,12 +121,12 @@ async function loadRekod() {
     const res = await apiGet({ action: "list", token: session.token });
     const tbody = document.getElementById("tbodyRekod");
     if (!res.ok) {
-        tbody.innerHTML = `<tr><td colspan="20" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
         return;
     }
     rowsCache = res.data || [];
     if (!rowsCache.length) {
-        tbody.innerHTML = `<tr><td colspan="20" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
         return;
     }
     tbody.innerHTML = rowsCache.map(r => `
@@ -133,7 +134,7 @@ async function loadRekod() {
             <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
             <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}<br><small>${escapeHtml(r.jawatan)}</small></td>
             <td class="nowrap">${escapeHtml(r.unit)}</td>
-            <td class="col-aset">${escapeHtml(r.peralatan)}</td>
+            <td class="col-aset">${escapeHtml(r.peralatan || "-")}</td>
             <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
             <td>${escapeHtml(r.tempat_digunakan)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
@@ -149,7 +150,7 @@ async function loadRekod() {
             <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
             <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
             <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
-            <td class="col-pdf">${escapeHtml(r.lampiran_pdf || "-")}</td>
+            <td class="col-pdf">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat PDF</a>` : "-"}</td>
             <td class="nowrap"><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
         </tr>
     `).join("");
