@@ -4,19 +4,20 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="icon/logo.png">
-    <title>Laporan Pinjaman Peralatan ICT</title>
+    <title>Laporan Pinjaman Peralatan ICT (A4)</title>
     <style>
         * { box-sizing: border-box; }
         body {
             margin: 0;
-            padding: 18px 14px 40px;
+            padding: 18px 14px 44px;
             font-family: Arial, Helvetica, sans-serif;
-            background: #eef1ee;
+            background: #e5e8e5;
             color: #111;
         }
         .toolbar-wrap {
-            max-width: 820px;
-            margin: 0 auto 16px;
+            width: 210mm;
+            max-width: 100%;
+            margin: 0 auto 14px;
         }
         .toolbar {
             background: #fff;
@@ -82,22 +83,26 @@
         .dw-toast.show { display: flex; }
         .dw-toast.is-error { border-left-color: #C82909; }
 
+        /* Helaian A4 sebenar (210mm x 297mm) */
         .page-sheet {
-            max-width: 820px;
-            margin: 0 auto 22px;
+            width: 210mm;
+            min-height: 297mm;
+            margin: 0 auto 20px;
             background: #fff;
-            padding: 34px 36px 38px;
-            box-shadow: 0 4px 16px rgba(0, 0, 0, 0.08);
+            padding: 12mm 12mm 12mm;
+            box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+            display: flex;
+            flex-direction: column;
         }
         .report-heading {
             text-align: center;
-            margin: 0 0 22px;
-            line-height: 1.55;
+            margin: 0 0 12px;
+            line-height: 1.4;
         }
         .report-heading .line-1,
         .report-heading .line-2 {
             display: inline-block;
-            font-size: 15px;
+            font-size: 13.5px;
             font-weight: 800;
             text-transform: uppercase;
             text-decoration: underline;
@@ -107,13 +112,16 @@
         table.rasmi {
             width: 100%;
             border-collapse: collapse;
-            font-size: 12.5px;
+            font-size: 11px;
+            table-layout: fixed;
         }
         table.rasmi th,
         table.rasmi td {
             border: 1px solid #1f2937;
-            padding: 6px 10px;
+            padding: 4px 6px;
             vertical-align: middle;
+            overflow-wrap: anywhere;
+            word-break: break-word;
         }
         table.rasmi th {
             background: #5a9640;
@@ -123,8 +131,15 @@
             text-transform: uppercase;
         }
         .ringkasan-table {
-            max-width: 640px;
-            margin: 0 auto 26px;
+            width: 100%;
+            max-width: 170mm;
+            margin: 0 auto 14px;
+            font-size: 10.5px;
+        }
+        .ringkasan-table th,
+        .ringkasan-table td {
+            padding: 3px 8px;
+            line-height: 1.2;
         }
         .text-center { text-align: center; }
         .row-jumlah td {
@@ -137,52 +152,59 @@
 
         .chart-card {
             border: 1px solid #cbd5e1;
-            padding: 16px 18px 14px;
-            margin: 0 auto 14px;
-            max-width: 680px;
+            padding: 10px 12px 10px;
+            margin: 0 auto 10px;
+            width: 100%;
             background: #ffffff;
         }
         .chart-title {
             text-align: center;
-            font-size: 13.5px;
+            font-size: 11.5px;
             font-weight: 800;
             text-transform: uppercase;
-            line-height: 1.4;
-            margin: 0 0 12px;
+            line-height: 1.35;
+            margin: 0 0 8px;
+        }
+        .chart-card svg {
+            width: 100%;
+            max-height: 175px;
+            height: auto;
+            display: block;
         }
         .legend-grid {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 6px 14px;
-            margin-top: 12px;
-            font-size: 10.5px;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 4px 10px;
+            margin-top: 8px;
+            font-size: 8.8px;
             font-weight: 700;
             text-transform: uppercase;
         }
         .legend-item {
             display: flex;
             align-items: center;
-            gap: 6px;
-            line-height: 1.25;
+            gap: 5px;
+            line-height: 1.2;
         }
         .legend-swatch {
-            width: 10px;
-            height: 10px;
+            width: 9px;
+            height: 9px;
             flex-shrink: 0;
             border: 1px solid #1f2937;
-            border-radius: 1.5px;
+            border-radius: 1px;
         }
         .footer-total {
             text-align: center;
-            font-size: 12.5px;
+            font-size: 12px;
             font-weight: 800;
             text-transform: uppercase;
-            margin-top: 8px;
+            margin-top: auto;
+            padding-top: 8px;
         }
 
         @page {
             size: A4 portrait;
-            margin: 8mm 10mm;
+            margin: 10mm;
         }
 
         @media print {
@@ -194,6 +216,7 @@
             body {
                 background: #fff;
                 padding: 0;
+                margin: 0;
             }
             .toolbar-wrap,
             .toolbar,
@@ -201,9 +224,11 @@
                 display: none !important;
             }
             .page-sheet {
-                box-shadow: none;
+                width: auto;
+                min-height: 0;
                 margin: 0;
-                padding: 4px 6px;
+                padding: 0;
+                box-shadow: none;
                 page-break-after: always;
                 break-after: page;
             }
@@ -211,61 +236,20 @@
                 page-break-after: auto;
                 break-after: auto;
             }
-            .report-heading {
-                margin: 0 0 8px;
-                line-height: 1.25;
-            }
-            .report-heading .line-1,
-            .report-heading .line-2 {
-                font-size: 12.5px;
-            }
-            .ringkasan-table {
-                max-width: 100%;
-                margin: 0 auto 10px;
-                font-size: 9.8px;
-            }
-            .ringkasan-table th,
-            .ringkasan-table td {
-                padding: 2px 8px;
-                line-height: 1.12;
-            }
-            .chart-card {
-                max-width: 100%;
-                border-color: #94a3b8;
-                box-shadow: none;
-                padding: 8px 10px 8px;
-                margin: 0 auto 5px;
-                break-inside: avoid;
-                page-break-inside: avoid;
-            }
-            .chart-title {
-                font-size: 11px;
-                line-height: 1.25;
-                margin: 0 0 6px;
-            }
-            .chart-card svg {
-                max-height: 168px;
-                width: 100%;
-                display: block;
-            }
-            .legend-grid {
-                grid-template-columns: repeat(4, minmax(0, 1fr));
-                gap: 2.5px 8px;
-                margin-top: 6px;
-                font-size: 8.3px;
-            }
-            .legend-swatch {
-                width: 8px;
-                height: 8px;
-            }
-            .footer-total {
-                margin-top: 5px;
-                font-size: 11px;
-                break-inside: avoid;
-                page-break-inside: avoid;
-            }
             table.rasmi thead { display: table-header-group; }
             table.rasmi tr { break-inside: avoid; page-break-inside: avoid; }
+        }
+
+        @media (max-width: 820px) {
+            body { padding: 12px 8px 32px; }
+            .page-sheet {
+                width: 100%;
+                min-height: auto;
+                padding: 14px 10px;
+            }
+            .legend-grid {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+            }
         }
     </style>
 </head>
@@ -287,7 +271,7 @@
         </div>
     </div>
 
-    <!-- MUKA 1: RINGKASAN UNIT & CARTA BAR -->
+    <!-- MUKA A4 1: RINGKASAN UNIT & CARTA BAR -->
     <section class="page-sheet">
         <div class="report-heading">
             <div class="line-1">LAPORAN PERMOHONAN PINJAMAN PERALATAN ICT</div><br>
@@ -318,7 +302,7 @@
         <div id="footerTotal" class="footer-total">JUMLAH: 0 PERMOHONAN PINJAMAN</div>
     </section>
 
-    <!-- MUKA 2+: SENARAI TERPERINCI PERMOHONAN -->
+    <!-- MUKA A4 2+: SENARAI TERPERINCI PERMOHONAN -->
     <section class="page-sheet">
         <div class="report-heading">
             <div class="line-1">LAPORAN PINJAMAN PERALATAN ICT</div><br>
@@ -329,13 +313,13 @@
             <thead>
                 <tr>
                     <th style="width:6%;">BIL.</th>
-                    <th style="width:17%;">NAMA PEMOHON</th>
+                    <th style="width:18%;">NAMA PEMOHON</th>
                     <th style="width:16%;">UNIT</th>
-                    <th style="width:15%;">PERALATAN</th>
-                    <th style="width:9%;">KUANTITI</th>
-                    <th style="width:17%;">TUJUAN</th>
-                    <th style="width:8%;">TARIKH PINJAMAN</th>
-                    <th style="width:8%;">TARIKH PULANG</th>
+                    <th style="width:16%;">PERALATAN</th>
+                    <th style="width:8%;">KUANTITI</th>
+                    <th style="width:18%;">TUJUAN</th>
+                    <th style="width:9%;">TARIKH PINJAMAN</th>
+                    <th style="width:9%;">TARIKH PULANG</th>
                 </tr>
             </thead>
             <tbody id="tbodySenarai">
@@ -423,7 +407,7 @@
         }
 
         function cetakLaporanPdf() {
-            tunjukNotiDw(`Membuka dialog Laporan PDF (${labelBulanSemasa || "SEMUA"})...`, false, 3500);
+            tunjukNotiDw(`Membuka dialog Laporan PDF A4 (${labelBulanSemasa || "SEMUA"})...`, false, 3500);
             setTimeout(() => window.print(), 180);
         }
 
@@ -431,11 +415,11 @@
             const unitsKeys = Object.keys(kiraUnit);
             const totalBars = unitsKeys.length + 1;
             const svgW = 640;
-            const svgH = 195;
+            const svgH = 190;
             const padL = 38;
             const padR = 12;
             const padT = 16;
-            const padB = 14;
+            const padB = 12;
             const plotW = svgW - padL - padR;
             const plotH = svgH - padT - padB;
             const slotW = plotW / Math.max(1, totalBars);
