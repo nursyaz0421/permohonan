@@ -113,6 +113,22 @@
             text-transform: uppercase;
         }
 
+        .table-detail-wrap {
+            width: 100%;
+            overflow-x: auto;
+        }
+        table.detail-table {
+            table-layout: fixed;
+            width: 100%;
+            font-size: 12px;
+        }
+        table.detail-table th,
+        table.detail-table td {
+            padding: 7px 6px;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
         .chart-frame {
             border: 1px solid #cfd4da;
             background: #fff;
@@ -166,17 +182,42 @@
             color: #444;
         }
 
+        @page {
+            size: A4 landscape;
+            margin: 10mm;
+        }
         @media print {
             body { background: #fff; padding: 0; }
+            .page-container { max-width: none; width: 100%; }
             .top-bar { display: none !important; }
             .report-sheet {
                 border: none;
                 box-shadow: none;
-                padding: 10px 0;
-                break-inside: avoid;
-                page-break-after: always;
+                margin: 0;
+                padding: 6px 0;
             }
-            .report-sheet:last-child { page-break-after: auto; }
+            .sheet-ringkasan {
+                break-after: page;
+                page-break-after: always;
+                break-inside: avoid;
+            }
+            .sheet-graf {
+                break-before: page;
+                page-break-before: always;
+                break-after: page;
+                page-break-after: always;
+                break-inside: avoid;
+            }
+            .sheet-senarai {
+                break-before: page;
+                page-break-before: always;
+            }
+            .table-detail-wrap { overflow: visible; }
+            table.rpt-table thead { display: table-header-group; }
+            table.rpt-table tr { break-inside: avoid; page-break-inside: avoid; }
+            table.detail-table { font-size: 10.5px; }
+            table.detail-table th,
+            table.detail-table td { padding: 5px 5px; }
         }
         @media (max-width: 720px) {
             .report-sheet { padding: 18px 12px; }
@@ -200,7 +241,7 @@
     </div>
 
     <!-- Bahagian 1: Jadual Ringkasan Unit -->
-    <section class="report-sheet">
+    <section class="report-sheet sheet-ringkasan">
         <h1 id="tajukRingkasan" class="report-title">
             LAPORAN PERMOHONAN PINJAMAN PERALATAN ICT<br>
             PEJABAT DAERAH DAN TANAH KUALA LANGAT BAGI BULAN ...
@@ -219,7 +260,7 @@
     </section>
 
     <!-- Bahagian 2: Graf Bar Unit + Jumlah -->
-    <section class="report-sheet">
+    <section class="report-sheet sheet-graf">
         <div class="chart-frame">
             <h2 id="tajukGraf" class="chart-title">
                 PINJAMAN PERALATAN ICT PEJABAT DAERAH DAN TANAH KUALA<br>
@@ -233,14 +274,24 @@
         <div id="captionJumlah" class="chart-total-caption">JUMLAH: 0 PERMOHONAN PINJAMAN</div>
     </section>
 
-    <!-- Bahagian 3: Jadual Terperinci Pemohon -->
-    <section class="report-sheet">
+    <!-- Bahagian 3: Jadual Terperinci Pemohon (1 halaman / sambungan automatik jika banyak) -->
+    <section class="report-sheet sheet-senarai">
         <h2 id="tajukSenarai" class="report-title">
             LAPORAN PINJAMAN PERALATAN ICT<br>
             PEJABAT DAERAH DAN TANAH KUALA LANGAT BAGI BULAN ...
         </h2>
-        <div style="overflow-x:auto;">
-            <table class="rpt-table">
+        <div class="table-detail-wrap">
+            <table class="rpt-table detail-table">
+                <colgroup>
+                    <col style="width:6%;">
+                    <col style="width:19%;">
+                    <col style="width:15%;">
+                    <col style="width:17%;">
+                    <col style="width:8%;">
+                    <col style="width:15%;">
+                    <col style="width:10%;">
+                    <col style="width:10%;">
+                </colgroup>
                 <thead>
                     <tr>
                         <th>BIL.</th>
