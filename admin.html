@@ -134,8 +134,8 @@ async function loadRekod() {
             <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
             <td class="nowrap">${escapeHtml(r.status || "BAHARU")}</td>
             <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh || "-")}</td>
+            <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>            
             <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
-            <td class="nowrap">-</td>
             <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
             <td class="col-penerima">${escapeHtml(r.siapa_penerima || "-")}${r.siapa_pemulang ? `<br><small>Pemulang: ${escapeHtml(r.siapa_pemulang)}</small>` : ""}</td>
             <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
