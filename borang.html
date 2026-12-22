@@ -157,6 +157,7 @@ function addRow() {
     `;
     c.appendChild(div);
 }
+
 function removeRow(btn) {
     const c = document.getElementById("alatContainer");
     if (c.children.length > 1) btn.parentElement.remove();
@@ -181,6 +182,13 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
     btn.textContent = "MENGHANTAR...";
 
     try {
+        const tarikhPinjam = document.getElementById("tarikh_dipinjam").value;
+        const tarikhPulang = document.getElementById("tarikh_dijangka_pulang").value;
+        if (tarikhPinjam && tarikhPulang && tarikhPulang < tarikhPinjam) {
+            alert("Tarikh Dijangka Pulang tidak boleh lebih awal daripada Tarikh Dipinjam.");
+            return;
+        }
+
         const rows = [...document.querySelectorAll(".alat-row")];
         const labels = [];
         let totalQty = 0;
@@ -218,8 +226,8 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
             peralatan: labels.join(", "),
             kuantiti: totalQty,
             tempat_digunakan: document.getElementById("tempat_digunakan").value.trim(),
-            tarikh_dipinjam: document.getElementById("tarikh_dipinjam").value,
-            tarikh_dijangka_pulang: document.getElementById("tarikh_dijangka_pulang").value,
+            tarikh_dipinjam: tarikhPinjam,
+            tarikh_dijangka_pulang: tarikhPulang,
             tujuan: document.getElementById("tujuan").value.trim(),
             catatan: document.getElementById("catatan").value.trim(),
             lampiran_base64: lampiranBase64,
@@ -234,6 +242,10 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
         document.getElementById("resRujukan").textContent = res.no_rujukan;
         document.getElementById("resultBox").style.display = "block";
         document.getElementById("borangForm").reset();
+        const alatContainer = document.getElementById("alatContainer");
+        while (alatContainer.children.length > 1) {
+            alatContainer.removeChild(alatContainer.lastElementChild);
+        }
         document.getElementById("resultBox").scrollIntoView({ behavior: "smooth" });
     } catch (err) {
         alert("Ralat sambungan: " + err.message);
@@ -243,25 +255,22 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
     }
 });
 
-        document.addEventListener("DOMContentLoaded", function () {
-        const dateInputs = document.querySelectorAll('input[type="date"]');
-
-        dateInputs.forEach(function (input) {
-            function bukaKalendar() {
-                if (typeof input.showPicker === "function") {
-                    try {
-                        input.showPicker();
-                    } catch (err) {
-                        // Abaikan jika pelayar menyekat showPicker
-                    }
+document.addEventListener("DOMContentLoaded", function () {
+    const dateInputs = document.querySelectorAll('input[type="date"]');
+    dateInputs.forEach(function (input) {
+        function bukaKalendar() {
+            if (typeof input.showPicker === "function") {
+                try {
+                    input.showPicker();
+                } catch (err) {
+                    // Abaikan jika pelayar menyekat showPicker
                 }
             }
-
-            input.addEventListener("click", bukaKalendar);
-            input.addEventListener("focus", bukaKalendar);
-        });
+        }
+        input.addEventListener("click", bukaKalendar);
+        input.addEventListener("focus", bukaKalendar);
     });
-    
+});
 </script>
 </body>
 </html>
