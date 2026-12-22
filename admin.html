@@ -53,6 +53,7 @@
                     <th rowspan="2" class="col-pemohon">PEMOHON</th>
                     <th rowspan="2" class="nowrap">UNIT</th>
                     <th rowspan="2" class="col-aset">KETERANGAN ASET</th>
+                    <th rowspan="2" class="col-kuantiti">KUANTITI</th>
                     <th rowspan="2">TEMPAT DIGUNAKAN</th>
                     <th colspan="2">TARIKH</th>
                     <th rowspan="2" class="nowrap">STATUS KELULUSAN</th>
@@ -129,7 +130,8 @@ async function loadRekod() {
             <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
             <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}<br><small>${escapeHtml(r.jawatan)}</small></td>
             <td class="nowrap">${escapeHtml(r.unit)}</td>
-            <td class="col-aset">${escapeHtml(r.peralatan)}${r.kuantiti ? `<br><small>Kuantiti: ${escapeHtml(r.kuantiti)}</small>` : ""}</td>
+            <td class="col-aset">${escapeHtml(r.peralatan)}${r.kuantiti}</td>
+            <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
             <td>${escapeHtml(r.tempat_digunakan)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
