@@ -103,6 +103,7 @@
             <div class="brand-title">PEJABAT DAERAH DAN TANAH KUALA LANGAT</div>
         </div>
         <div class="quick-icons">
+            <a href="borang.html" class="icon-btn" title="Borang Permohonan"><img src="icon/document.png" class="icon-img" alt="Borang"></a>
             <a href="semak.html" class="icon-btn" title="Semak Status"><img src="icon/search.png" class="icon-img" alt="Semak"></a>
             <a href="login.html" class="icon-btn" title="Log Masuk Admin"><img src="icon/pengguna.png" class="icon-img" alt="Admin"></a>
         </div>
@@ -122,7 +123,7 @@
                 <tr><th>Unit / Bahagian</th><td id="v_unit">-</td></tr>
                 <tr><th>Jawatan</th><td id="v_jawatan">-</td></tr>
                 <tr><th>Tempat Digunakan</th><td id="v_tempat">-</td></tr>
-                <tr><th>Peralatan &amp; Kuantiti</th><td id="v_alat">-</td></tr>
+                <tr><th>Peralatan Dan Kuantiti</th><td id="v_alat">-</td></tr>
                 <tr><th>Tarikh Dipinjam</th><td id="v_pinjam">-</td></tr>
                 <tr><th>Tarikh Dijangka Pulang</th><td id="v_pulang">-</td></tr>
                 <tr><th>Tujuan</th><td id="v_tujuan">-</td></tr>
@@ -149,7 +150,7 @@
                     <select id="e_unit" class="field-select" required>
                         <option value="">-- Pilih Unit --</option>
                         <option>PEMBANGUNAN</option>
-                        <option>PENTADBIRAN &amp; KEWANGAN</option>
+                        <option>PENTADBIRAN DAN KEWANGAN</option>
                         <option>PEMBANGUNAN TANAH</option>
                         <option>PELUPUSAN TANAH</option>
                         <option>PENDAFTARAN</option>
@@ -259,7 +260,7 @@ function renderRingkasan(d) {
     document.getElementById("v_unit").textContent = d.unit || "-";
     document.getElementById("v_jawatan").textContent = d.jawatan || "-";
     document.getElementById("v_tempat").textContent = d.tempat_digunakan || "-";
-    document.getElementById("v_alat").textContent = d.peralatan ? `${d.peralatan} (Jumlah: ${d.kuantiti || "-"})` : "-";
+    document.getElementById("v_alat").textContent = d.peralatan || "-";
     document.getElementById("v_pinjam").textContent = typeof formatTarikhMY === "function" ? formatTarikhMY(d.tarikh_dipinjam) : (d.tarikh_dipinjam || "-");
     document.getElementById("v_pulang").textContent = typeof formatTarikhMY === "function" ? formatTarikhMY(d.tarikh_dijangka_pulang) : (d.tarikh_dijangka_pulang || "-");
     document.getElementById("v_tujuan").textContent = d.tujuan || "-";
