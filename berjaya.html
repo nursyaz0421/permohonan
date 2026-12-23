@@ -33,6 +33,7 @@
             display: flex;
             align-items: center;
             gap: 10px;
+            min-width: 0;
         }
         .brand-logo {
             width: 44px;
@@ -42,6 +43,7 @@
             background: #fff;
             padding: 3px;
             border: 1px solid #ddd;
+            flex-shrink: 0;
         }
         .brand-title {
             font-size: 13px;
@@ -53,6 +55,7 @@
             display: flex;
             align-items: center;
             gap: 8px;
+            flex-shrink: 0;
         }
         .icon-btn {
             width: 40px;
@@ -69,6 +72,79 @@
             width: 24px;
             height: 24px;
             object-fit: contain;
+        }
+
+        /* Hamburger (mobile) & menu gabungan */
+        .hamburger-btn {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            background: #fff;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .hamburger-btn span {
+            display: block;
+            width: 18px;
+            height: 2px;
+            background: #111827;
+            border-radius: 2px;
+        }
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 8px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        .mobile-menu a {
+            padding: 11px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #111827;
+            font-size: 13.5px;
+            font-weight: 700;
+        }
+        .mobile-menu a:hover {
+            background: #f3f4f6;
+        }
+
+        @media (max-width: 640px) {
+            .top-header {
+                flex-wrap: nowrap;
+                align-items: center;
+            }
+            .quick-icons {
+                display: none;
+            }
+            .hamburger-btn {
+                display: inline-flex;
+            }
+            .brand-logo {
+                width: 38px;
+                height: 38px;
+            }
+            .brand-title {
+                font-size: 11.5px;
+                line-height: 1.25;
+            }
+            .mobile-menu.open {
+                display: flex;
+            }
+        }
+        @media (min-width: 641px) {
+            .mobile-menu {
+                display: none !important;
+            }
         }
 
         .success-card {
@@ -156,12 +232,16 @@
             <img src="icon/logo.png" alt="Logo" class="brand-logo">
             <div class="brand-title">PEJABAT DAERAH DAN TANAH KUALA LANGAT</div>
         </div>
-        <div class="quick-icons">
-            <a href="borang.html" class="icon-btn" title="Borang Permohonan"><img src="icon/document.png" class="icon-img" alt="Borang"></a>
-            <a href="semak.html" class="icon-btn" title="Semak Status"><img src="icon/search.png" class="icon-img" alt="Semak"></a>
-            <a href="login.html" class="icon-btn" title="Log Masuk Admin"><img src="icon/pengguna.png" class="icon-img" alt="Admin"></a>
-        </div>
+        <nav class="quick-icons" id="navLinks">
+            <a href="borang.html" class="icon-btn" title="Borang Permohonan" data-label="Borang Permohonan"><img src="icon/document.png" class="icon-img" alt="Borang"></a>
+            <a href="semak.html" class="icon-btn" title="Semak Status" data-label="Semak Status"><img src="icon/search.png" class="icon-img" alt="Semak"></a>
+            <a href="login.html" class="icon-btn" title="Log Masuk Admin" data-label="Log Masuk Admin"><img src="icon/pengguna.png" class="icon-img" alt="Admin"></a>
+        </nav>
+        <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="Buka Menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
     </header>
+    <div class="mobile-menu" id="mobileMenu" aria-label="Menu Mudah Alih"></div>
 
     <section class="success-card">
         <div class="badge-ok">Berjaya Dihantar</div>
@@ -196,6 +276,30 @@
 <script src="config.js"></script>
 <script>
 const STORAGE_KEY = "last_permohonan_ict";
+
+function pasangMenuMudahAlih() {
+    const nav = document.getElementById("navLinks");
+    const btn = document.getElementById("hamburgerBtn");
+    const menu = document.getElementById("mobileMenu");
+    if (!nav || !btn || !menu) return;
+
+    menu.innerHTML = [...nav.querySelectorAll("a")].map(a =>
+        `<a href="${a.getAttribute("href")}">${a.dataset.label || a.title}</a>`
+    ).join("");
+
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = menu.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(open));
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!menu.contains(e.target) && !btn.contains(e.target)) {
+            menu.classList.remove("open");
+            btn.setAttribute("aria-expanded", "false");
+        }
+    });
+}
 
 function kemasKiniPautanSemak(noRujukan) {
     const ref = String(noRujukan || "").trim();
@@ -240,7 +344,10 @@ function kembaliBorangKosong() {
     window.location.href = "borang.html";
 }
 
-document.addEventListener("DOMContentLoaded", muatData);
+document.addEventListener("DOMContentLoaded", function () {
+    pasangMenuMudahAlih();
+    muatData();
+});
 </script>
 </body>
 </html>
