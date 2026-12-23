@@ -11,12 +11,15 @@
         .page-container { width: 100%; max-width: 1200px; margin: 0 auto; }
         .top-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
         .brand-left { display: flex; align-items: center; gap: 10px; }
-        .brand-logo { width: 42px; height: 42px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; }
-        .brand-title { font-size: 13px; font-weight: bold; text-transform: uppercase; }
-        .btn-link { padding: 9px 14px; border-radius: 8px; border: 1px solid #444; background: #fff; color: #111; text-decoration: none; font-weight: bold; font-size: 13px; }
+        .brand-logo { width: 42px; height: 42px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; border: 1px solid #ddd; }
+        .brand-title { font-size: 13px; font-weight: bold; text-transform: uppercase; line-height: 1.25; }
+        .quick-icons { display: flex; align-items: center; gap: 8px; }
+        .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border: 1px solid #ddd; }
+        .icon-img { width: 24px; height: 24px; object-fit: contain; }
         .search-card { background: #fff; border: 1px solid #ddd; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
         .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
-        .search-input { flex: 1; min-width: 240px; padding: 11px 14px; border-radius: 10px; border: 1px solid #777; font-size: 14px; background: #EFEFEF; }
+        .search-input { flex: 1; min-width: 240px; padding: 11px 14px; border-radius: 10px; border: 1px solid #777; font-size: 14px; background: #EFEFEF; text-transform: uppercase; }
+        .search-input::placeholder { text-transform: none; }
         .btn-search { padding: 11px 22px; border-radius: 10px; border: 1.5px solid #444; background: #67B14E; color: #111; font-weight: 800; cursor: pointer; font-size: 14px; }
         .table-wrap { overflow-x: auto; background: #fff; border-radius: 14px; border: 1px solid #ddd; display: none; }
         table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -36,12 +39,14 @@
         <div class="brand-left">
             <img src="icon/logo.png" alt="Logo" class="brand-logo">
             <div class="brand-title">PEJABAT DAERAH DAN TANAH KUALA LANGAT</div>
+        </div>
         <div class="quick-icons">
             <a href="borang.html" class="icon-btn" title="Borang Permohonan"><img src="icon/document.png" class="icon-img" alt="Borang"></a>
             <a href="semak.html" class="icon-btn" title="Semak Status"><img src="icon/search.png" class="icon-img" alt="Semak"></a>
             <a href="login.html" class="icon-btn" title="Log Masuk Admin"><img src="icon/pengguna.png" class="icon-img" alt="Admin"></a>
         </div>
     </header>
+
     <div class="search-card">
         <h2 style="margin:0 0 10px; font-size:18px; text-transform:uppercase;">Semak Status Permohonan Aset ICT</h2>
         <form id="searchForm" class="search-row">
@@ -86,10 +91,9 @@ function statusBadge(status) {
     return `<span class="badge badge-warn">${escapeHtml(s)}</span>`;
 }
 
-document.getElementById("searchForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const q = document.getElementById("qInput").value.trim();
-    if (!q) return;
+async function lakukanCarian(q) {
+    const kata = String(q || "").trim().toUpperCase();
+    if (!kata) return;
 
     const btn = document.getElementById("btnCari");
     const msgBox = document.getElementById("msgBox");
@@ -103,7 +107,7 @@ document.getElementById("searchForm").addEventListener("submit", async (e) => {
     tableWrap.style.display = "none";
 
     try {
-        const res = await apiGet({ action: "search", q });
+        const res = await apiGet({ action: "search", q: kata });
         if (!res.ok) {
             msgBox.textContent = "Ralat: " + (res.message || "Gagal menyemak status.");
             return;
@@ -139,6 +143,27 @@ document.getElementById("searchForm").addEventListener("submit", async (e) => {
     } finally {
         btn.disabled = false;
         btn.textContent = "SEMAK";
+    }
+}
+
+document.getElementById("qInput").addEventListener("input", (e) => {
+    const el = e.target;
+    const s = el.selectionStart, end = el.selectionEnd;
+    el.value = el.value.toUpperCase();
+    try { el.setSelectionRange(s, end); } catch (_) {}
+});
+
+document.getElementById("searchForm").addEventListener("submit", (e) => {
+    e.preventDefault();
+    lakukanCarian(document.getElementById("qInput").value);
+});
+
+document.addEventListener("DOMContentLoaded", () => {
+    const params = new URLSearchParams(window.location.search);
+    const qParam = (params.get("q") || "").trim().toUpperCase();
+    if (qParam) {
+        document.getElementById("qInput").value = qParam;
+        lakukanCarian(qParam);
     }
 });
 </script>
