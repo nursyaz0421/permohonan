@@ -6,82 +6,106 @@
     <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Panel Admin - Google Sheets</title>
     <style>
-        * { 
-            box-sizing: border-box; 
+        * {
+            box-sizing: border-box;
         }
         body {
-            margin: 0; 
-            padding: 18px 14px 40px; 
-            font-family: Arial, Helvetica, sans-serif; 
-            background: #FCFAFA; 
-            color: #111; 
+            margin: 0;
+            padding: 18px 14px 40px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #FCFAFA;
+            color: #111;
         }
         .page-container {
-            max-width: 100%; 
+            max-width: 100%;
             margin: 0 auto;
         }
         .top-header {
-            display: flex; 
+            display: flex;
             justify-content: space-between;
             align-items: center;
             gap: 10px;
-            margin-bottom: 16px; 
-            flex-wrap: wrap; 
+            margin-bottom: 16px;
+            flex-wrap: wrap;
         }
-        .toolbar { 
+        .brand-left {
             display: flex;
-            gap: 8px; 
+            align-items: center;
+            gap: 10px;
+            min-width: 0;
+        }
+        .brand-logo {
+            width: 42px;
+            height: 42px;
+            border-radius: 50%;
+            background: #fff;
+            padding: 3px;
+            border: 1px solid #ddd;
+            flex-shrink: 0;
+        }
+        .brand-title {
+            font-weight: 800;
+            font-size: 15px;
+        }
+        .admin-sub {
+            font-size: 12px;
+            color: #555;
+        }
+        .toolbar {
+            display: flex;
+            gap: 8px;
             flex-wrap: wrap;
             align-items: center;
-            margin-bottom: 14px; 
+            margin-bottom: 14px;
         }
-        .btn { 
-            padding: 9px 14px; 
-            border-radius: 8px; 
-            border: 1px solid #444; 
-            background: #fff; 
-            font-weight: bold; 
-            text-decoration: none; 
-            color: #111; 
-            cursor: pointer; 
-            display: inline-flex; 
-            align-items: center; 
-            justify-content: center; 
-            gap: 6px; 
-            font-size: 13px; 
+        .btn {
+            padding: 9px 14px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #fff;
+            font-weight: bold;
+            text-decoration: none;
+            color: #111;
+            cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            font-size: 13px;
+            white-space: nowrap;
         }
-        .btn-green { 
+        .btn-green {
             background: #67B14E;
         }
         .icon-img {
             width: 18px;
-            height: 18px; 
-            object-fit: contain; 
-            display: block; 
+            height: 18px;
+            object-fit: contain;
+            display: block;
         }
-        .table-wrap { 
-            overflow-x: auto; 
+        .table-wrap {
+            overflow-x: auto;
             background: #fff;
-            border-radius: 12px; 
-            border: 1px solid #ddd; 
+            border-radius: 12px;
+            border: 1px solid #ddd;
         }
-        table { 
-            width: 100%; 
-            border-collapse: collapse; 
+        table {
+            width: 100%;
+            border-collapse: collapse;
             font-size: 12.5px;
         }
-        th, td { 
-            padding: 9px 10px; 
+        th, td {
+            padding: 9px 10px;
             border: 1px solid #e2e2e2;
-            text-align: left; 
-            vertical-align: top; 
+            text-align: left;
+            vertical-align: top;
         }
-        th { 
-            background: #222; 
-            color: #fff; 
-            text-transform: uppercase; 
-            font-size: 11px; 
-            text-align: center; 
+        th {
+            background: #222;
+            color: #fff;
+            text-transform: uppercase;
+            font-size: 11px;
+            text-align: center;
         }
         .nowrap { white-space: nowrap; }
         .col-pemohon { min-width: 150px; }
@@ -93,16 +117,22 @@
         .col-tujuan { min-width: 160px; }
         .col-catatan { min-width: 140px; }
         .col-pdf { text-align: center; white-space: nowrap; }
+
+        @media (max-width: 600px) {
+            body { padding: 14px 10px 32px; }
+            .brand-title { font-size: 13.5px; }
+            .btn { padding: 8px 11px; font-size: 12px; }
+        }
     </style>
 </head>
 <body>
 <div class="page-container">
     <header class="top-header">
-        <div style="display:flex; align-items:center; gap:10px;">
-            <img src="icon/logo.png" style="width:42px;height:42px;border-radius:50%;background:#fff;padding:3px;border:1px solid #ddd;" alt="Logo">
+        <div class="brand-left">
+            <img src="icon/logo.png" class="brand-logo" alt="Logo">
             <div>
-                <div style="font-weight:800; font-size:15px;">PANEL ADMIN ICT</div>
-                <div id="adminLabel" style="font-size:12px; color:#555;">Memuatkan...</div>
+                <div class="brand-title">PANEL ADMIN ICT</div>
+                <div id="adminLabel" class="admin-sub">Memuatkan...</div>
             </div>
         </div>
         <div class="toolbar" style="margin:0;">
@@ -125,14 +155,14 @@
                     <th colspan="2">TARIKH</th>
                     <th rowspan="2" class="col-catatan">CATATAN</th>
                     <th rowspan="2" class="nowrap">STATUS KELULUSAN</th>
-                    <th rowspan="2" class="nowrap">NO. SIRI PENDAFTARAN (LAPTOP)</th>                    
+                    <th rowspan="2" class="nowrap">NO. SIRI PENDAFTARAN (LAPTOP)</th>
                     <th rowspan="2" class="col-pelulus">MAKLUMAT PELULUS</th>
                     <th colspan="2">TARIKH</th>
                     <th rowspan="2" class="nowrap">STATUS PENGHANTARAN</th>
                     <th rowspan="2" class="col-penghantar">MAKLUMAT PENGHANTAR</th>
                     <th rowspan="2" class="col-penerima">MAKLUMAT PENERIMA</th>
                     <th rowspan="2" class="col-tujuan">TUJUAN</th>
-\                    <th rowspan="2" class="col-catatan">CATATAN ADMIN</th>
+                    <th rowspan="2" class="col-catatan">CATATAN ADMIN</th>
                     <th rowspan="2" class="col-pdf">LAMPIRAN PDF</th>
                     <th rowspan="2" class="nowrap">TINDAKAN</th>
                 </tr>
