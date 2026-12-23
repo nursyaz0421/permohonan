@@ -89,7 +89,7 @@
             min-height: 297mm;
             margin: 0 auto 20px;
             background: #fff;
-            padding: 12mm 12mm 12mm;
+            padding: 12mm 11mm 12mm;
             box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
             display: flex;
             flex-direction: column;
@@ -112,20 +112,22 @@
         table.rasmi {
             width: 100%;
             border-collapse: collapse;
-            font-size: 11px;
+            font-size: 10px;
+            line-height: 1.35;
             table-layout: fixed;
         }
         table.rasmi th,
         table.rasmi td {
             border: 1px solid #1f2937;
-            padding: 4px 6px;
+            padding: 5px 6px;
             vertical-align: middle;
-            overflow-wrap: anywhere;
-            word-break: break-word;
+            word-break: normal;
+            overflow-wrap: break-word;
         }
         table.rasmi th {
             background: #5a9640;
             color: #0f172a;
+            font-size: 9px;
             font-weight: 800;
             text-align: center;
             text-transform: uppercase;
@@ -139,9 +141,11 @@
         .ringkasan-table th,
         .ringkasan-table td {
             padding: 3px 8px;
-            line-height: 1.2;
+            line-height: 1.25;
         }
         .text-center { text-align: center; }
+        .text-left { text-align: left; }
+        .nowrap { white-space: nowrap; }
         .row-jumlah td {
             background: #5a9640;
             color: #0f172a;
@@ -312,14 +316,14 @@
         <table class="rasmi">
             <thead>
                 <tr>
-                    <th style="width:6%;">BIL.</th>
-                    <th style="width:18%;">NAMA PEMOHON</th>
-                    <th style="width:16%;">UNIT</th>
-                    <th style="width:16%;">PERALATAN</th>
+                    <th style="width:5%;">BIL.</th>
+                    <th style="width:17%;">NAMA PEMOHON</th>
+                    <th style="width:14%;">UNIT</th>
+                    <th style="width:18%;">PERALATAN</th>
                     <th style="width:8%;">KUANTITI</th>
-                    <th style="width:18%;">TUJUAN</th>
-                    <th style="width:9%;">TARIKH PINJAMAN</th>
-                    <th style="width:9%;">TARIKH PULANG</th>
+                    <th style="width:16%;">TUJUAN</th>
+                    <th style="width:11%;">TARIKH PINJAM</th>
+                    <th style="width:11%;">TARIKH PULANG</th>
                 </tr>
             </thead>
             <tbody id="tbodySenarai">
@@ -378,6 +382,15 @@
             const str = String(val).slice(0, 10);
             const m = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
             return m ? `${m[3]}.${m[2]}.${m[1]}` : str;
+        }
+
+        function formatPeralatanLaporan(val) {
+            const parts = String(val || "")
+                .split(",")
+                .map(s => s.trim())
+                .filter(Boolean);
+            if (!parts.length) return "-";
+            return parts.map(p => escapeHtml(p)).join("<br>");
         }
 
         function normalUnit(val) {
@@ -558,14 +571,14 @@
                     tbodySenarai.innerHTML =
                         sorted.map((row, idx) => `
                             <tr>
-                                <td class="text-center">${idx + 1}.</td>
-                                <td class="text-center">${escapeHtml(row.nama_pemohon || "-")}</td>
-                                <td class="text-center">${escapeHtml(row.unit || "-")}</td>
-                                <td class="text-center">${escapeHtml(row.peralatan || "-")}</td>
-                                <td class="text-center">${kiraKuantiti(row)}</td>
-                                <td class="text-center">${escapeHtml(row.tujuan || "-")}</td>
-                                <td class="text-center">${escapeHtml(formatTarikhLaporan(row.tarikh_dipinjam))}</td>
-                                <td class="text-center">${escapeHtml(formatTarikhLaporan(row.tarikh_hantar || row.tarikh_dijangka_pulang))}</td>
+                                <td class="text-center nowrap">${idx + 1}.</td>
+                                <td class="text-left">${escapeHtml(row.nama_pemohon || "-")}</td>
+                                <td class="text-left">${escapeHtml(row.unit || "-")}</td>
+                                <td class="text-left">${formatPeralatanLaporan(row.peralatan)}</td>
+                                <td class="text-center nowrap">${kiraKuantiti(row)}</td>
+                                <td class="text-left">${escapeHtml(row.tujuan || "-")}</td>
+                                <td class="text-center nowrap">${escapeHtml(formatTarikhLaporan(row.tarikh_dipinjam))}</td>
+                                <td class="text-center nowrap">${escapeHtml(formatTarikhLaporan(row.tarikh_hantar || row.tarikh_dijangka_pulang))}</td>
                             </tr>
                         `).join("") +
                         `<tr class="row-jumlah">
