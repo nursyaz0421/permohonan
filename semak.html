@@ -6,26 +6,137 @@
     <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Semak Status Permohonan</title>
     <style>
-        * { box-sizing: border-box; }
-        body { margin: 0; padding: 18px 14px 40px; font-family: Arial, Helvetica, sans-serif; background: #FCFAFA; color: #111; }
-        .page-container { width: 100%; max-width: 1200px; margin: 0 auto; }
-        .top-header { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-        .brand-left { display: flex; align-items: center; gap: 10px; }
-        .brand-logo { width: 42px; height: 42px; object-fit: contain; border-radius: 50%; background: #fff; padding: 3px; border: 1px solid #ddd; }
-        .brand-title { font-size: 13px; font-weight: bold; text-transform: uppercase; line-height: 1.25; }
-        .quick-icons { display: flex; align-items: center; gap: 8px; }
-        .icon-btn { width: 40px; height: 40px; border-radius: 50%; background: #fff; display: inline-flex; align-items: center; justify-content: center; text-decoration: none; border: 1px solid #ddd; }
-        .icon-img { width: 24px; height: 24px; object-fit: contain; }
-        .search-card { background: #fff; border: 1px solid #ddd; border-radius: 16px; padding: 20px; margin-bottom: 18px; }
-        .search-row { display: flex; gap: 10px; flex-wrap: wrap; }
-        .search-input { flex: 1; min-width: 240px; padding: 11px 14px; border-radius: 10px; border: 1px solid #777; font-size: 14px; background: #EFEFEF; text-transform: uppercase; }
+        * { 
+            box-sizing: border-box; 
+        }
+        body {
+            margin: 0;
+            padding: 18px 14px 40px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #FCFAFA;
+            color: #111;
+        }
+        .page-container { 
+            width: 100%; 
+            max-width: 1200px; 
+            margin: 0 auto; 
+        }
+        .top-header {
+            display: flex;
+            align-items: center; 
+            justify-content: space-between;
+            gap: 10px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .brand-left { 
+            display: flex;
+            align-items: center;
+            gap: 10px; 
+        }
+        .brand-logo { 
+            width: 42px; 
+            height: 42px; 
+            object-fit: contain;
+            border-radius: 50%;
+            background: #fff; 
+            padding: 3px; 
+            border: 1px solid #ddd;
+        }
+        .brand-title {
+            font-size: 13px; 
+            font-weight: bold; 
+            text-transform: uppercase; 
+            line-height: 1.25;
+        }
+        .quick-icons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .icon-btn { 
+            width: 40px; 
+            height: 40px;
+            border-radius: 50%;
+            background: #fff;
+            display: inline-flex; 
+            align-items: center;
+            justify-content: center; 
+            text-decoration: none; 
+            border: 1px solid #ddd;
+        }
+        .icon-img {
+            width: 24px; 
+            height: 24px; 
+            object-fit: contain;
+        }
+        .search-card {
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 16px;
+            padding: 20px; 
+            margin-bottom: 18px;
+        }
+        .search-row { 
+            display: flex;
+            gap: 10px; 
+            flex-wrap: wrap; 
+        }
+        .search-input { 
+            flex: 1; 
+            min-width: 240px;
+            padding: 11px 14px;
+            border-radius: 10px; 
+            border: 1px solid #777;
+            font-size: 14px; 
+            background: #EFEFEF; 
+            text-transform: uppercase; 
+        }
         .search-input::placeholder { text-transform: none; }
-        .btn-search { padding: 11px 22px; border-radius: 10px; border: 1.5px solid #444; background: #67B14E; color: #111; font-weight: 800; cursor: pointer; font-size: 14px; }
-        .table-wrap { overflow-x: auto; background: #fff; border-radius: 14px; border: 1px solid #ddd; display: none; }
-        table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-        th, td { padding: 10px 11px; border: 1px solid #e2e2e2; text-align: left; vertical-align: top; }
-        th { background: #222; color: #fff; text-transform: uppercase; font-size: 11px; white-space: nowrap; }
+        .btn-search {
+            padding: 11px 22px; 
+            border-radius: 10px;
+            border: 1.5px solid #444;
+            background: #67B14E; 
+            color: #111; 
+            font-weight: 800;
+            cursor: pointer; 
+            font-size: 14px; 
+        }
+        .table-wrap {
+            overflow-x: auto; 
+            background: #fff; 
+            border-radius: 14px; 
+            border: 1px solid #ddd; 
+            display: none; 
+        }
+        table { 
+            width: 100%; 
+            border-collapse: 
+                collapse; 
+            font-size: 12.5px; 
+        }
+        th, td {
+            padding: 10px 11px;
+            border: 1px solid #e2e2e2; 
+            text-align: left;
+            vertical-align: top; 
+        }
+        th {
+            background: #222;
+            color: #fff;
+            text-transform: uppercase;
+            font-size: 11px; 
+            white-space: nowrap; 
+            text-align: center; 
+        }
         .nowrap { white-space: nowrap; }
+        .col-pemohon { min-width: 150px; }
+        .col-aset { min-width: 150px; }
+        .col-kuantiti { text-align: center; white-space: nowrap; }
+        .col-pelulus { min-width: 140px; }
+        .col-catatan { min-width: 140px; }
+        .col-pdf { text-align: center; white-space: nowrap; }
         .badge { display: inline-block; padding: 3px 8px; border-radius: 999px; font-size: 11px; font-weight: bold; background: #eee; color: #222; }
         .badge-ok { background: #d4edda; color: #155724; }
         .badge-no { background: #f8d7da; color: #721c24; }
@@ -61,20 +172,27 @@
         <table>
             <thead>
                 <tr>
-                    <th>NO. RUJUKAN</th>
-                    <th>PEMOHON</th>
-                    <th>UNIT</th>
-                    <th>PERALATAN</th>
-                    <th>KUANTITI</th>
-                    <th>TEMPAT DIGUNAKAN</th>
-                    <th>TARIKH PINJAM</th>
-                    <th>DIJANGKA PULANG</th>
-                    <th>STATUS KELULUSAN</th>
-                    <th>DILULUSKAN OLEH</th>
-                    <th>PENGHANTARAN</th>
-                    <th>NO. SIRI LAPTOP</th>
-                    <th>CATATAN ADMIN</th>
-                    <th>LAMPIRAN</th>
+                    <th rowspan="2" class="nowrap">NO. RUJUKAN</th>
+                    <th rowspan="2" class="col-pemohon">PEMOHON</th>
+                    <th rowspan="2" class="nowrap">UNIT</th>
+                    <th rowspan="2" class="col-aset">PERALATAN</th>
+                    <th rowspan="2" class="col-kuantiti">KUANTITI</th>
+                    <th rowspan="2">TEMPAT DIGUNAKAN</th>
+                    <th colspan="2">TARIKH</th>
+                    <th rowspan="2" class="col-catatan">CATATAN</th>
+                    <th rowspan="2" class="nowrap">STATUS KELULUSAN</th>
+                    <th rowspan="2" class="nowrap">NO. SIRI PENDAFTARAN (LAPTOP)</th>
+                    <th rowspan="2" class="col-pelulus">DILULUSKAN OLEH</th>
+                    <th colspan="2">TARIKH</th>
+                    <th rowspan="2" class="nowrap">STATUS PENGHANTARAN</th>
+                    <th rowspan="2" class="col-catatan">CATATAN ADMIN</th>
+                    <th rowspan="2" class="col-pdf">LAMPIRAN PDF</th>
+                </tr>
+                <tr>
+                    <th class="nowrap">DIPINJAM</th>
+                    <th class="nowrap">DIJANGKA PULANG</th>
+                    <th class="nowrap">DIKELUARKAN</th>
+                    <th class="nowrap">DITERIMA</th>
                 </tr>
             </thead>
             <tbody id="tbodyHasil"></tbody>
@@ -122,19 +240,22 @@ async function lakukanCarian(q) {
         tbody.innerHTML = rows.map(r => `
             <tr>
                 <td class="nowrap"><strong>${escapeHtml(r.no_rujukan || "-")}</strong></td>
-                <td>${escapeHtml(r.nama_pemohon || "-")}${r.jawatan ? `<br><small>${escapeHtml(r.jawatan)}</small>` : ""}</td>
+                <td class="col-pemohon">${escapeHtml(r.nama_pemohon || "-")}${r.jawatan ? `<br><small>${escapeHtml(r.jawatan)}</small>` : ""}</td>
                 <td class="nowrap">${escapeHtml(r.unit || "-")}</td>
-                <td>${escapeHtml(r.peralatan || "-")}</td>
-                <td style="text-align:center;">${escapeHtml(r.kuantiti || "-")}</td>
+                <td class="col-aset">${escapeHtml(r.peralatan || "-")}</td>
+                <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
                 <td>${escapeHtml(r.tempat_digunakan || "-")}</td>
                 <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
                 <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
+                <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
                 <td class="nowrap">${statusBadge(r.status)}</td>
-                <td>${escapeHtml(r.diluluskan_oleh || "-")}</td>
-                <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
                 <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
-                <td>${escapeHtml(r.catatan_admin || "-")}</td>
-                <td class="nowrap">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">PDF</a>` : "-"}</td>
+                <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh || "-")}</td>
+                <td class="nowrap">${formatTarikhMY(r.tarikh_dikeluarkan || r.tarikh_dipinjam)}</td>
+                <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
+                <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
+                <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
+                <td class="col-pdf">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">PDF</a>` : "-"}</td>
             </tr>
         `).join("");
         tableWrap.style.display = "block";
