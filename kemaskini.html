@@ -12,6 +12,7 @@
         .field { margin-bottom: 14px; }
         label { display: block; font-size: 12.5px; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; }
         input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #777; font-size: 14px; background: #fff; }
+        .auto-upper { text-transform: uppercase; }
         .btn { padding: 11px 22px; border-radius: 10px; border: 1px solid #444; background: #67B14E; font-weight: 800; cursor: pointer; }
     </style>
 </head>
@@ -66,7 +67,7 @@
         </div>
         <div class="field">
             <label for="siapa_pemulang">Siapa Pemulang</label>
-            <input type="text" id="siapa_pemulang">
+            <input type="text" id="siapa_pemulang" class="auto-upper">
         </div>
         <div class="field">
             <label for="no_siri_pendaftaran">No. Siri Pendaftaran (Laptop)</label>
@@ -80,15 +81,28 @@
         </div>
         <div class="field">
             <label for="catatan_admin">Catatan Admin</label>
-            <textarea id="catatan_admin" rows="3"></textarea>
+            <textarea id="catatan_admin" class="auto-upper" rows="3"></textarea>
         </div>
-        <button type="submit" class="btn">SIMPAN PERUBAHAN</button>
+        <button type="submit" id="btnSimpan" class="btn">SIMPAN PERUBAHAN</button>
     </form>
 </div>
 <script src="config.js"></script>
 <script>
 const session = requireAdminOrRedirect();
 const id = new URLSearchParams(location.search).get("id");
+
+function paksaHurufBesar(el) {
+    if (!el) return;
+    const asal = el.value;
+    const besar = asal.toUpperCase();
+    if (asal === besar) return;
+    const s = el.selectionStart;
+    const e = el.selectionEnd;
+    el.value = besar;
+    if (typeof s === "number" && typeof e === "number") {
+        try { el.setSelectionRange(s, e); } catch (_) {}
+    }
+}
 
 function setSelectValue(selectId, val) {
     const el = document.getElementById(selectId);
@@ -109,47 +123,88 @@ function setSelectValue(selectId, val) {
 
 async function loadDetail() {
     if (!session || !id) return;
-    const res = await apiGet({ action: "get", token: session.token, id });
-    if (!res.ok) {
-        document.getElementById("infoBox").textContent = "Ralat: " + res.message;
-        return;
+    try {
+        const res = await apiGet({ action: "get", token: session.token, id });
+        if (!res.ok) {
+            document.getElementById("infoBox").textContent = "Ralat: " + res.message;
+            return;
+        }
+        const r = res.data;
+        document.getElementById("infoBox").innerHTML = `
+            <strong>${escapeHtml(r.no_rujukan)}</strong> — ${escapeHtml(r.nama_pemohon)} (${escapeHtml(r.unit)})<br>
+            Peralatan: ${escapeHtml(r.peralatan)} | Tarikh Pinjam: ${formatTarikhMY(r.tarikh_dipinjam)}
+            ${r.lampiran_pdf ? `<br><a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat Lampiran PDF</a>` : ""}
+        `;
+        setSelectValue("status", r.status || "BAHARU");
+        setSelectValue("diluluskan_oleh", r.diluluskan_oleh || "");
+        document.getElementById("tarikh_hantar").value = String(r.tarikh_hantar || "").slice(0, 10);
+        setSelectValue("status_penghantaran", r.status_penghantaran || "BELUM DIHANTAR");
+        setSelectValue("siapa_penerima", r.siapa_penerima || "");
+        document.getElementById("siapa_pemulang").value = r.siapa_pemulang || "";
+        setSelectValue("no_siri_pendaftaran", r.no_siri_pendaftaran || "");
+        document.getElementById("catatan_admin").value = r.catatan_admin || "";
+    } catch (err) {
+        document.getElementById("infoBox").textContent = "Ralat sambungan: " + err.message;
     }
-    const r = res.data;
-    document.getElementById("infoBox").innerHTML = `
-        <strong>${escapeHtml(r.no_rujukan)}</strong> — ${escapeHtml(r.nama_pemohon)} (${escapeHtml(r.unit)})<br>
-        Peralatan: ${escapeHtml(r.peralatan)} | Tarikh Pinjam: ${formatTarikhMY(r.tarikh_dipinjam)}
-        ${r.lampiran_pdf ? `<br><a href="${escapeHtml(r.lampiran_pdf)}" target="_blank">Lihat Lampiran PDF</a>` : ""}
-    `;
-    setSelectValue("status", r.status || "BAHARU");
-    setSelectValue("diluluskan_oleh", r.diluluskan_oleh || "");
-    document.getElementById("tarikh_hantar").value = String(r.tarikh_hantar || "").slice(0, 10);
-    setSelectValue("status_penghantaran", r.status_penghantaran || "BELUM DIHANTAR");
-    setSelectValue("siapa_penerima", r.siapa_penerima || "");
-    document.getElementById("siapa_pemulang").value = r.siapa_pemulang || "";
-    setSelectValue("no_siri_pendaftaran", r.no_siri_pendaftaran || "");
-    document.getElementById("catatan_admin").value = r.catatan_admin || "";
 }
+
+document.getElementById("formKemaskini").addEventListener("input", (e) => {
+    if (e.target && e.target.classList && e.target.classList.contains("auto-upper")) {
+        paksaHurufBesar(e.target);
+    }
+});
 
 document.getElementById("formKemaskini").addEventListener("submit", async (e) => {
     e.preventDefault();
-    const res = await apiPost({
-        action: "update",
-        token: session.token,
-        id: Number(id),
-        status: document.getElementById("status").value,
-        diluluskan_oleh: document.getElementById("diluluskan_oleh").value.trim(),
-        tarikh_hantar: document.getElementById("tarikh_hantar").value,
-        status_penghantaran: document.getElementById("status_penghantaran").value,
-        siapa_penerima: document.getElementById("siapa_penerima").value.trim(),
-        siapa_pemulang: document.getElementById("siapa_pemulang").value.trim(),
-        no_siri_pendaftaran: document.getElementById("no_siri_pendaftaran").value.trim(),
-        catatan_admin: document.getElementById("catatan_admin").value.trim()
-    });
-    if (!res.ok) return alert("Ralat: " + res.message);
-    alert("Rekod berjaya dikemas kini!");
-    window.location.href = "admin.html";
+    const btn = document.getElementById("btnSimpan");
+    btn.disabled = true;
+    btn.textContent = "MENYIMPAN...";
+
+    try {
+        const res = await apiPost({
+            action: "update",
+            token: session.token,
+            id: Number(id),
+            status: document.getElementById("status").value,
+            diluluskan_oleh: document.getElementById("diluluskan_oleh").value.trim(),
+            tarikh_hantar: document.getElementById("tarikh_hantar").value,
+            status_penghantaran: document.getElementById("status_penghantaran").value,
+            siapa_penerima: document.getElementById("siapa_penerima").value.trim(),
+            siapa_pemulang: document.getElementById("siapa_pemulang").value.trim().toUpperCase(),
+            no_siri_pendaftaran: document.getElementById("no_siri_pendaftaran").value.trim(),
+            catatan_admin: document.getElementById("catatan_admin").value.trim().toUpperCase()
+        });
+        if (!res.ok) {
+            alert("Ralat: " + res.message);
+            return;
+        }
+        alert("Rekod berjaya dikemas kini!");
+        window.location.href = "admin.html";
+    } catch (err) {
+        alert("Ralat sambungan: " + err.message);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "SIMPAN PERUBAHAN";
+    }
 });
-loadDetail();
+
+document.addEventListener("DOMContentLoaded", function () {
+    const dateInputs = document.querySelectorAll('input[type="date"]');
+    dateInputs.forEach(function (input) {
+        function bukaKalendar() {
+            if (typeof input.showPicker === "function") {
+                try {
+                    input.showPicker();
+                } catch (err) {
+                    // Abaikan jika pelayar menyekat showPicker
+                }
+            }
+        }
+        input.addEventListener("click", bukaKalendar);
+        input.addEventListener("focus", bukaKalendar);
+    });
+    loadDetail();
+});
 </script>
 </body>
 </html>
