@@ -75,16 +75,17 @@
             font-weight: 700;
             color: #1f2937;
         }
-        .summary-grid {
-            display: grid;
-            grid-template-columns: repeat(2, minmax(0, 1fr));
-            gap: 8px 18px;
+        .summary-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
             font-size: 13px;
+            line-height: 1.45;
         }
         .summary-item {
             display: flex;
             gap: 6px;
-            align-items: baseline;
+            align-items: flex-start;
         }
         .summary-label {
             font-weight: 700;
@@ -94,6 +95,7 @@
         .summary-value {
             color: #111827;
             font-weight: 600;
+            white-space: pre-line;
         }
         .summary-actions {
             margin-top: 12px;
@@ -144,7 +146,6 @@
         }
         @media (max-width: 600px) {
             .wrap { padding: 18px 14px; }
-            .summary-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -256,6 +257,15 @@ function setSelectValue(selectId, val) {
     el.value = clean;
 }
 
+function formatPeralatanBaris(val) {
+    const parts = String(val || "")
+        .split(",")
+        .map(s => s.trim())
+        .filter(Boolean);
+    if (!parts.length) return "-";
+    return parts.map(p => escapeHtml(p)).join("\n");
+}
+
 async function loadDetail() {
     if (!session || !id) return;
     try {
@@ -270,7 +280,7 @@ async function loadDetail() {
                 <span class="ref-code">${escapeHtml(r.no_rujukan || "-")}</span>
                 <span class="applicant-name">${escapeHtml(r.nama_pemohon || "-")}</span>
             </div>
-            <div class="summary-grid">
+            <div class="summary-stack">
                 <div class="summary-item">
                     <span class="summary-label">Unit:</span>
                     <span class="summary-value">${escapeHtml(r.unit || "-")}</span>
@@ -281,7 +291,7 @@ async function loadDetail() {
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">Peralatan:</span>
-                    <span class="summary-value">${escapeHtml(r.peralatan || "-")}</span>
+                    <span class="summary-value">${formatPeralatanBaris(r.peralatan)}</span>
                 </div>
             </div>
             ${r.lampiran_pdf ? `
