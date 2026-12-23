@@ -10,10 +10,11 @@
         body { margin: 0; padding: 18px 14px 40px; font-family: Arial, Helvetica, sans-serif; background: #FCFAFA; color: #111; }
         .page-container { max-width: 100%; margin: 0 auto; }
         .top-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-bottom: 16px; flex-wrap: wrap; }
-        .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 14px; }
-        .btn { padding: 9px 14px; border-radius: 8px; border: 1px solid #444; background: #fff; font-weight: bold; text-decoration: none; color: #111; cursor: pointer; display: inline-block; font-size: 13px; }
+        .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+        .btn { padding: 9px 14px; border-radius: 8px; border: 1px solid #444; background: #fff; font-weight: bold; text-decoration: none; color: #111; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; }
         .btn-green { background: #67B14E; }
-        .btn-red { background: #dc3545; color: #fff; border-color: #b02a37; }
+        .btn-blue { background: #2b5b84; color: #fff; border-color: #1d405d; }
+        .icon-img { width: 18px; height: 18px; object-fit: contain; display: block; }
         .table-wrap { overflow-x: auto; background: #fff; border-radius: 12px; border: 1px solid #ddd; }
         table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
         th, td { padding: 9px 10px; border: 1px solid #e2e2e2; text-align: left; vertical-align: top; }
@@ -34,16 +35,17 @@
 <div class="page-container">
     <header class="top-header">
         <div style="display:flex; align-items:center; gap:10px;">
-            <img src="icon/logo.png" style="width:42px;height:42px;border-radius:50%;background:#fff;padding:3px;" alt="Logo">
+            <img src="icon/logo.png" style="width:42px;height:42px;border-radius:50%;background:#fff;padding:3px;border:1px solid #ddd;" alt="Logo">
             <div>
                 <div style="font-weight:800; font-size:15px;">PANEL ADMIN ICT</div>
                 <div id="adminLabel" style="font-size:12px; color:#555;">Memuatkan...</div>
             </div>
         </div>
         <div class="toolbar" style="margin:0;">
-            <a href="borang.html" class="btn">Borang</a>
             <a href="laporan.html" class="btn btn-green">Laporan Bulanan</a>
-            <button type="button" class="btn btn-red" onclick="logoutAdmin()">Log Keluar</button>
+            <button type="button" class="btn btn-blue" onclick="exportCsv()">Eksport CSV</button>
+            <a href="borang.html" class="btn" title="Borang"><img src="icon/document.png" class="icon-img" alt="Borang"></a>
+            <button type="button" class="btn" title="Log Keluar" onclick="logoutAdmin()"><img src="icon/logout.png" class="icon-img" alt="Log Keluar"><span>Log Keluar</span></button>
         </div>
     </header>
 
@@ -100,59 +102,67 @@ function exportCsv() {
     const headers = [
         "id","no_rujukan","nama_pemohon","unit","jawatan","peralatan","kuantiti",
         "tempat_digunakan","tarikh_dipinjam","tarikh_dijangka_pulang","status",
-        "diluluskan_oleh","tarikh_hantar","status_penghantaran","siapa_penerima",
-        "siapa_pemulang","no_siri_pendaftaran","tujuan","catatan","catatan_admin","lampiran_pdf"
+        "diluluskan_oleh","tarikh_dikeluarkan","tarikh_hantar","status_penghantaran",
+        "siapa_penerima","siapa_pemulang","no_siri_pendaftaran","tujuan","catatan",
+        "catatan_admin","lampiran_pdf"
     ];
     const lines = [headers.join(",")];
     rowsCache.forEach(r => {
         lines.push(headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
     });
-    const blob = new Blob([lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
-    a.href = URL.createObjectURL(blob);
+    a.href = url;
     a.download = "senarai_permohonan_ict.csv";
     a.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function loadRekod() {
     if (!session) return;
     document.getElementById("adminLabel").textContent = `Log masuk sebagai: ${session.admin?.nama_admin || "Admin"}`;
-    const res = await apiGet({ action: "list", token: session.token });
     const tbody = document.getElementById("tbodyRekod");
-    if (!res.ok) {
-        tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
-        return;
+
+    try {
+        const res = await apiGet({ action: "list", token: session.token });
+        if (!res.ok) {
+            tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
+            return;
+        }
+        rowsCache = res.data || [];
+        if (!rowsCache.length) {
+            tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
+            return;
+        }
+        tbody.innerHTML = rowsCache.map(r => `
+            <tr>
+                <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
+                <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}${r.jawatan ? `<br><small>(${escapeHtml(r.jawatan)})</small>` : ""}</td>
+                <td class="nowrap">${escapeHtml(r.unit)}</td>
+                <td class="col-aset">${escapeHtml(r.peralatan || "-")}</td>
+                <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
+                <td>${escapeHtml(r.tempat_digunakan)}</td>
+                <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
+                <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
+                <td class="nowrap">${escapeHtml(r.status || "BAHARU")}</td>
+                <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh || "-")}</td>
+                <td class="nowrap">${formatTarikhMY(r.tarikh_dikeluarkan || r.tarikh_dipinjam)}</td>
+                <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
+                <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
+                <td class="col-penghantar">${escapeHtml(r.siapa_pemulang || "-")}</td>
+                <td class="col-penerima">${escapeHtml(r.siapa_penerima || "-")}</td>
+                <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
+                <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
+                <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
+                <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
+                <td class="col-pdf">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat PDF</a>` : "-"}</td>
+                <td class="nowrap"><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
+            </tr>
+        `).join("");
+    } catch (err) {
+        tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Ralat sambungan: ${escapeHtml(err.message)}</td></tr>`;
     }
-    rowsCache = res.data || [];
-    if (!rowsCache.length) {
-        tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
-        return;
-    }
-    tbody.innerHTML = rowsCache.map(r => `
-        <tr>
-            <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
-            <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}<br><small>(${escapeHtml(r.jawatan)})</small></td>
-            <td class="nowrap">${escapeHtml(r.unit)}</td>
-            <td class="col-aset">${escapeHtml(r.peralatan || "-")}</td>
-            <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
-            <td>${escapeHtml(r.tempat_digunakan)}</td>
-            <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
-            <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
-            <td class="nowrap">${escapeHtml(r.status || "BAHARU")}</td>
-            <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh || "-")}</td>
-            <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
-            <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
-            <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
-            <td class="col-penghantar">${escapeHtml(r.siapa_pemulang || "-")}</td>
-            <td class="col-penerima">${escapeHtml(r.siapa_penerima || "-")}</td>
-            <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
-            <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
-            <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
-            <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
-            <td class="col-pdf">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat PDF</a>` : "-"}</td>
-            <td class="nowrap"><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
-        </tr>
-    `).join("");
 }
 loadRekod();
 </script>
