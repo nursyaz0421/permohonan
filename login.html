@@ -18,7 +18,7 @@
             display: flex;
             align-items: center;
             justify-content: center;
-            padding: 20px 16px;
+            padding: 20px 14px;
             position: relative;
             background: linear-gradient(135deg, #24343d 0%, #3d5a45 55%, #1d262b 100%);
         }
@@ -52,7 +52,7 @@
             pointer-events: none;
         }
 
-        .login-card {
+        .wrap {
             position: relative;
             z-index: 2;
             width: 100%;
@@ -63,92 +63,80 @@
             -webkit-backdrop-filter: blur(10px);
             border: 1px solid rgba(255, 255, 255, 0.62);
             border-radius: 26px;
-            padding: 30px 28px 26px;
+            padding: 30px 26px 26px;
             box-shadow: 0 22px 48px rgba(0, 0, 0, 0.28);
-            text-align: center;
         }
-        .logo {
-            width: 66px;
-            height: 66px;
-            object-fit: contain;
+        .logo-wrap { text-align: center; margin-bottom: 10px; }
+        .logo-img {
+            width: 64px;
+            height: 64px;
             border-radius: 50%;
             background: rgba(255, 255, 255, 0.94);
             padding: 5px;
+            object-fit: contain;
             border: 2px solid rgba(17, 17, 17, 0.12);
             box-shadow: 0 6px 16px rgba(0, 0, 0, 0.14);
-            margin-bottom: 10px;
         }
         h1 {
             margin: 0 0 18px;
-            font-size: 20px;
+            text-align: center;
+            font-size: 21px;
             font-weight: 800;
             text-transform: uppercase;
             color: #111;
             text-shadow: 0 1px 2px rgba(255, 255, 255, 0.7);
         }
-        .field { text-align: left; margin-bottom: 13px; }
         label {
             display: block;
-            font-size: 11.5px;
+            font-size: 12px;
             font-weight: 800;
+            margin-bottom: 6px;
             text-transform: uppercase;
-            margin-bottom: 5px;
             color: #181d20;
         }
         input {
             width: 100%;
-            padding: 10px 12px;
+            padding: 11px 12px;
             border-radius: 9px;
             border: 1px solid rgba(60, 60, 60, 0.45);
             background: rgba(255, 255, 255, 0.9);
+            margin-bottom: 14px;
             font-size: 14px;
             color: #111;
         }
-        #staff_id { text-transform: uppercase; }
-        #staff_id::placeholder { text-transform: none; }
-        .btn-login {
+        #id_staf { text-transform: uppercase; }
+        #id_staf::placeholder { text-transform: none; }
+        button {
             width: 100%;
-            margin-top: 8px;
-            padding: 11px;
+            padding: 12px;
             border-radius: 10px;
             border: 1.5px solid #3c4d35;
             background: #67B14E;
             color: #111;
-            font-size: 14px;
             font-weight: 800;
+            font-size: 14px;
             text-transform: uppercase;
             cursor: pointer;
             transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
         }
-        .btn-login:hover {
+        button:hover {
             background: #7ec266;
             transform: translateY(-1px);
             box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
         }
-        .err {
-            display: none;
-            margin-top: 12px;
-            background: rgba(248, 215, 218, 0.95);
-            color: #721c24;
+        .msg {
+            background: rgba(255, 229, 229, 0.95);
+            color: #900;
             border: 1px solid #f5c6cb;
-            padding: 9px;
+            padding: 10px 12px;
             border-radius: 8px;
+            margin-bottom: 14px;
             font-size: 12.5px;
             font-weight: bold;
+            display: none;
         }
-        .back-link {
-            display: inline-block;
-            margin-top: 15px;
-            font-size: 13px;
-            font-weight: 700;
-            color: #111;
-            text-decoration: underline;
-        }
-
-        @media (max-width: 480px) {
-            .login-card { padding: 24px 20px 22px; border-radius: 20px; }
-            h1 { font-size: 18px; }
-        }
+        .back-wrap { text-align: center; margin-top: 16px; }
+        .back-wrap a { color: #111; font-weight: 700; font-size: 13px; text-decoration: underline; }
     </style>
 </head>
 <body>
@@ -157,23 +145,23 @@
     </div>
     <div class="bg-overlay" aria-hidden="true"></div>
 
-    <main class="login-card">
-        <img src="icon/logo.png" alt="Logo" class="logo">
+    <div class="wrap">
+        <div class="logo-wrap">
+            <img src="icon/logo.png" class="logo-img" alt="Logo">
+        </div>
         <h1>Log Masuk Admin</h1>
+        <div id="msg" class="msg"></div>
         <form id="loginForm">
-            <div class="field">
-                <label for="staff_id">ID Staf</label>
-                <input type="text" id="staff_id" required autocomplete="username" placeholder="Contoh: ADMIN01">
-            </div>
-            <div class="field">
-                <label for="password">Kata Laluan</label>
-                <input type="password" id="password" required autocomplete="current-password">
-            </div>
-            <button type="submit" id="btnLogin" class="btn-login">Log Masuk</button>
+            <label for="id_staf">ID Staf</label>
+            <input type="text" id="id_staf" required placeholder="ADMIN01" autocomplete="username">
+            <label for="kata_laluan">Kata Laluan</label>
+            <input type="password" id="kata_laluan" required placeholder="••••••••" autocomplete="current-password">
+            <button type="submit" id="btnLogin">LOG MASUK</button>
         </form>
-        <div id="errBox" class="err"></div>
-        <a href="borang.html" class="back-link">Kembali ke Borang</a>
-    </main>
+        <div class="back-wrap">
+            <a href="borang.html">Kembali ke Borang</a>
+        </div>
+    </div>
 
     <script src="config.js"></script>
     <script>
@@ -191,39 +179,45 @@
             });
         })();
 
-        const staffInput = document.getElementById("staff_id");
-        staffInput.addEventListener("input", () => {
-            const s = staffInput.selectionStart;
-            const e = staffInput.selectionEnd;
-            staffInput.value = staffInput.value.toUpperCase();
-            try { staffInput.setSelectionRange(s, e); } catch (_) {}
+        const idStafInput = document.getElementById("id_staf");
+        idStafInput.addEventListener("input", () => {
+            const s = idStafInput.selectionStart;
+            const e = idStafInput.selectionEnd;
+            idStafInput.value = idStafInput.value.toUpperCase();
+            try { idStafInput.setSelectionRange(s, e); } catch (_) {}
         });
+
+        const params = new URLSearchParams(location.search);
+        if (params.get("timeout") === "1") {
+            const m = document.getElementById("msg");
+            m.textContent = "Sesi telah tamat tempoh. Sila log masuk semula.";
+            m.style.display = "block";
+        }
 
         document.getElementById("loginForm").addEventListener("submit", async (e) => {
             e.preventDefault();
             const btn = document.getElementById("btnLogin");
-            const errBox = document.getElementById("errBox");
-            errBox.style.display = "none";
+            const msg = document.getElementById("msg");
+            msg.style.display = "none";
             btn.disabled = true;
-            btn.textContent = "Menyemak...";
-
             try {
-                const staff_id = staffInput.value.trim().toUpperCase();
-                const password = document.getElementById("password").value;
-                const res = await apiPost({ action: "login", staff_id, password });
+                const res = await apiPost({
+                    action: "login",
+                    id_staf: idStafInput.value.trim().toUpperCase(),
+                    kata_laluan: document.getElementById("kata_laluan").value
+                });
                 if (!res.ok) {
-                    errBox.textContent = res.message || "ID Staf atau Kata Laluan tidak sah.";
-                    errBox.style.display = "block";
+                    msg.textContent = res.message || "Log masuk gagal.";
+                    msg.style.display = "block";
                     return;
                 }
                 setAdminSession(res.token, res.admin);
                 window.location.href = "admin.html";
             } catch (err) {
-                errBox.textContent = "Ralat sambungan: " + err.message;
-                errBox.style.display = "block";
+                msg.textContent = "Ralat: " + err.message;
+                msg.style.display = "block";
             } finally {
                 btn.disabled = false;
-                btn.textContent = "Log Masuk";
             }
         });
     </script>
