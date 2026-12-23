@@ -1,6 +1,6 @@
 // Tukar URL ini kepada URL Web App Google Apps Script anda selepas Deploy
 window.APP_CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby-aZxVAp6RZ42KvfpCB__qED1Xoi4-zzfKtvp3jNEL2xo1lI8inwdzWQWThvgGGYT39A/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbw7Kw5l46C0NTrkDOb36dixpRgBY-A3WPDC_Z0Zx1sPVYEIGVz6GTwnHYitNYTJMMtBLg/exec",
   SYSTEM_NAME: "Sistem Permohonan Pergerakan / Pinjaman Aset Alih ICT",
   SESSION_TIMEOUT_MS: 30 * 60 * 1000
 };
