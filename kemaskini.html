@@ -54,35 +54,46 @@
             padding: 14px 16px;
             margin-bottom: 18px;
         }
-        .summary-head {
-            font-size: 14px;
-            line-height: 1.45;
-            color: #111827;
+        .summary-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
             padding-bottom: 10px;
             margin-bottom: 10px;
             border-bottom: 1px solid #e5e7eb;
         }
-        .summary-list {
-            display: flex;
-            flex-direction: column;
-            gap: 6px;
-            font-size: 13px;
-            line-height: 1.45;
+        .ref-code {
+            font-size: 14px;
+            font-weight: 800;
+            color: #111827;
+            letter-spacing: 0.3px;
         }
-        .summary-row {
+        .applicant-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 18px;
+            font-size: 13px;
+        }
+        .summary-item {
             display: flex;
-            align-items: flex-start;
             gap: 6px;
+            align-items: baseline;
         }
         .summary-label {
             font-weight: 700;
-            color: #374151;
-            flex-shrink: 0;
+            color: #4b5563;
+            white-space: nowrap;
         }
         .summary-value {
             color: #111827;
             font-weight: 600;
-            white-space: pre-line;
         }
         .summary-actions {
             margin-top: 12px;
@@ -133,6 +144,7 @@
         }
         @media (max-width: 600px) {
             .wrap { padding: 18px 14px; }
+            .summary-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -244,15 +256,6 @@ function setSelectValue(selectId, val) {
     el.value = clean;
 }
 
-function formatPeralatanBaris(val) {
-    const parts = String(val || "")
-        .split(",")
-        .map(s => s.trim())
-        .filter(Boolean);
-    if (!parts.length) return "-";
-    return parts.map(p => escapeHtml(p)).join("\n");
-}
-
 async function loadDetail() {
     if (!session || !id) return;
     try {
@@ -263,21 +266,22 @@ async function loadDetail() {
         }
         const r = res.data;
         document.getElementById("infoBox").innerHTML = `
-            <div class="summary-head">
-                <strong>${escapeHtml(r.no_rujukan || "-")}</strong> &mdash; ${escapeHtml(r.nama_pemohon || "-")}
+            <div class="summary-top">
+                <span class="ref-code">${escapeHtml(r.no_rujukan || "-")}</span>
+                <span class="applicant-name">${escapeHtml(r.nama_pemohon || "-")}</span>
             </div>
-            <div class="summary-list">
-                <div class="summary-row">
+            <div class="summary-grid">
+                <div class="summary-item">
                     <span class="summary-label">Unit:</span>
                     <span class="summary-value">${escapeHtml(r.unit || "-")}</span>
                 </div>
-                <div class="summary-row">
+                <div class="summary-item">
                     <span class="summary-label">Tarikh Pinjam:</span>
                     <span class="summary-value">${formatTarikhMY(r.tarikh_dipinjam)}</span>
                 </div>
-                <div class="summary-row">
+                <div class="summary-item">
                     <span class="summary-label">Peralatan:</span>
-                    <span class="summary-value">${formatPeralatanBaris(r.peralatan)}</span>
+                    <span class="summary-value">${escapeHtml(r.peralatan || "-")}</span>
                 </div>
             </div>
             ${r.lampiran_pdf ? `
