@@ -6,69 +6,69 @@
     <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Permohonan Berjaya Dihantar</title>
     <style>
-        * { 
+        * {
             box-sizing: border-box;
         }
-        body { 
-            margin: 0; 
-            padding: 18px 14px 44px; 
+        body {
+            margin: 0;
+            padding: 18px 14px 44px;
             font-family: Arial, Helvetica, sans-serif;
-            background: #FCFAFA; 
-            color: #111; 
+            background: #FCFAFA;
+            color: #111;
         }
         .page-container {
-            width: 100%; 
-            max-width: 960px; 
-            margin: 0 auto; 
+            width: 100%;
+            max-width: 960px;
+            margin: 0 auto;
         }
-        .top-header { 
-            display: flex; 
-            align-items: center; 
+        .top-header {
+            display: flex;
+            align-items: center;
             justify-content: space-between;
-            gap: 10px; 
+            gap: 10px;
             margin-bottom: 16px;
-            flex-wrap: wrap; 
+            flex-wrap: wrap;
         }
-        .brand-left { 
-            display: flex; 
+        .brand-left {
+            display: flex;
             align-items: center;
             gap: 10px;
         }
         .brand-logo {
-            width: 44px; 
-            height: 44px; 
-            object-fit: contain; 
-            border-radius: 50%; 
-            background: #fff; 
-            padding: 3px; 
-            border: 1px solid #ddd; 
+            width: 44px;
+            height: 44px;
+            object-fit: contain;
+            border-radius: 50%;
+            background: #fff;
+            padding: 3px;
+            border: 1px solid #ddd;
         }
-        .brand-title { 
-            font-size: 13px; 
-            font-weight: bold; 
+        .brand-title {
+            font-size: 13px;
+            font-weight: bold;
             text-transform: uppercase;
-            line-height: 1.25; 
+            line-height: 1.25;
         }
         .quick-icons {
-            display: flex; 
+            display: flex;
             align-items: center;
             gap: 8px;
         }
-        .icon-btn { 
-            width: 40px; 
-            height: 40px; 
-            border-radius: 50%; 
-            background: #fff; 
-            display: inline-flex; 
-            align-items: center; 
-            justify-content: center; 
+        .icon-btn {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: #fff;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
             text-decoration: none;
             border: 1px solid #ddd;
         }
-        .icon-img { 
-            width: 24px; 
-            height: 24px; 
-            object-fit: contain; 
+        .icon-img {
+            width: 24px;
+            height: 24px;
+            object-fit: contain;
         }
 
         .success-card {
@@ -89,54 +89,48 @@
             text-transform: uppercase;
             margin-bottom: 10px;
         }
-        .title-ok { 
-            margin: 0 0 8px; 
-            font-size: 22px; 
-            font-weight: 800; 
-            color: #1f6f2c; 
+        .title-ok {
+            margin: 0 0 8px;
+            font-size: 22px;
+            font-weight: 800;
+            color: #1f6f2c;
         }
-        .ref-line { 
-            margin: 0 0 18px; 
-            font-size: 14.5px; 
+        .ref-line {
+            margin: 0 0 18px;
+            font-size: 14.5px;
         }
 
-        .summary-table { 
-            width: 100%; 
-            border-collapse: collapse; 
-            font-size: 13px; 
-            margin-bottom: 20px; 
+        .summary-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 13px;
+            margin-bottom: 20px;
         }
-        .summary-table th, .summary-table td { 
-            border: 1px solid #e2e2e2; 
-            padding: 9px 12px; 
-            text-align: left; 
+        .summary-table th, .summary-table td {
+            border: 1px solid #e2e2e2;
+            padding: 9px 12px;
+            text-align: left;
             vertical-align: top;
         }
-        .summary-table th { 
+        .summary-table th {
             width: 32%;
-            background: #f4f5f4; 
-            text-transform: uppercase; 
-            font-size: 11.5px; 
-            color: #333; 
+            background: #f4f5f4;
+            text-transform: uppercase;
+            font-size: 11.5px;
+            color: #333;
         }
 
-        .action-bar-3 {
+        .action-bar-2 {
             display: grid;
-            grid-template-columns: repeat(3, minmax(0, 1fr));
-            gap: 12px;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 14px;
             align-items: center;
         }
-        .action-bar { 
-            display: flex; 
-            gap: 10px; 
-            flex-wrap: wrap;
-            justify-content: center;
-        }
         .btn {
-            padding: 11px 18px;
-            border-radius: 10px;
+            padding: 12px 20px;
+            border-radius: 12px;
             border: 1.5px solid #444;
-            font-size: 13.5px;
+            font-size: 14px;
             font-weight: 800;
             cursor: pointer;
             text-decoration: none;
@@ -147,33 +141,11 @@
             align-items: center;
             justify-content: center;
         }
-        .btn-edit { background: #f4c430; }
         .btn-back { background: #e5e7eb; }
         .btn-semak { background: #67B14E; }
-        .btn-save { background: #2b5b84; color: #fff; border-color: #1d405d; }
-        .btn-cancel { background: #e5e7eb; }
-
-        .edit-panel {
-            display: none;
-            margin-top: 20px;
-            background: #9B9692;
-            border-radius: 22px;
-            padding: 22px 20px;
-        }
-        .field-group { margin-bottom: 14px; }
-        .field-label { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; margin-bottom: 6px; }
-        .field-input, .field-select, .field-textarea {
-            width: 100%; border: 1px solid #777; border-radius: 8px; background: #EFEFEF; padding: 10px 12px; font-size: 13.5px;
-        }
-        .auto-upper { text-transform: uppercase; }
-        .auto-upper::placeholder { text-transform: none; }
-        .alat-row { display: grid; grid-template-columns: 1fr 120px auto; gap: 8px; margin-bottom: 8px; }
-        .btn-add { background: #fff; border: 1px solid #555; border-radius: 8px; padding: 8px 14px; font-weight: bold; cursor: pointer; }
-        .btn-remove { background: #dc3545; color: #fff; border: none; border-radius: 8px; padding: 8px 12px; font-weight: bold; cursor: pointer; }
-        .note-warn { font-size: 12px; color: #333; margin-top: 10px; text-align: center; }
 
         @media (max-width: 560px) {
-            .action-bar-3 { grid-template-columns: 1fr; }
+            .action-bar-2 { grid-template-columns: 1fr; }
         }
     </style>
 </head>
@@ -214,76 +186,9 @@
             </tbody>
         </table>
 
-        <div class="action-bar-3">
-            <button type="button" class="btn btn-edit" onclick="bukaEdit()">Edit</button>
+        <div class="action-bar-2">
             <button type="button" class="btn btn-back" onclick="kembaliBorangKosong()">Kembali</button>
             <a id="btnSemak" class="btn btn-semak" href="semak.html">Semak</a>
-        </div>
-
-        <div id="editPanel" class="edit-panel">
-            <h3 style="margin:0 0 14px; text-transform:uppercase;">Edit Maklumat Permohonan</h3>
-            <form id="editForm">
-                <div class="field-group">
-                    <label class="field-label" for="e_nama">Nama Pemohon *</label>
-                    <input type="text" id="e_nama" class="field-input auto-upper" required>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="e_unit">Unit / Bahagian *</label>
-                    <select id="e_unit" class="field-select" required>
-                        <option value="">-- Pilih Unit --</option>
-                        <option>PEMBANGUNAN</option>
-                        <option>PENTADBIRAN DAN KEWANGAN</option>
-                        <option>PEMBANGUNAN TANAH</option>
-                        <option>PELUPUSAN TANAH</option>
-                        <option>PENDAFTARAN</option>
-                        <option>PELAN</option>
-                        <option>TEKNOLOGI MAKLUMAT</option>
-                        <option>PENGUATKUASAAN</option>
-                        <option>MAJLIS DAN KERAIAN</option>
-                        <option>PERUNDANGAN</option>
-                        <option>HASIL</option>
-                        <option>INTEGRITI</option>
-                        <option>KESELAMATAN</option>
-                        <option>PROGRAM KUALITI</option>
-                        <option>AGENSI LUAR</option>
-                        <option>OBD</option>
-                    </select>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="e_jawatan">Jawatan *</label>
-                    <input type="text" id="e_jawatan" class="field-input auto-upper" required>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="e_tempat">Tempat Digunakan *</label>
-                    <input type="text" id="e_tempat" class="field-input auto-upper" required>
-                </div>
-                <div class="field-group">
-                    <label class="field-label">Peralatan ICT &amp; Kuantiti *</label>
-                    <div id="e_alatContainer"></div>
-                    <button type="button" class="btn-add" onclick="addEditRow()">+ Tambah Peralatan</button>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="e_pinjam">Tarikh Dipinjam *</label>
-                    <input type="date" id="e_pinjam" class="field-input" required>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="e_pulang">Tarikh Dijangka Pulang *</label>
-                    <input type="date" id="e_pulang" class="field-input" required>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="e_tujuan">Tujuan *</label>
-                    <textarea id="e_tujuan" class="field-textarea auto-upper" rows="3" required></textarea>
-                </div>
-                <div class="field-group">
-                    <label class="field-label" for="e_catatan">Catatan</label>
-                    <textarea id="e_catatan" class="field-textarea auto-upper" rows="2"></textarea>
-                </div>
-                <div class="action-bar" style="margin-top:16px;">
-                    <button type="submit" id="btnSimpanEdit" class="btn btn-save">Simpan Perubahan</button>
-                    <button type="button" class="btn btn-cancel" onclick="tutupEdit()">Batal</button>
-                </div>
-                <p class="note-warn">Perubahan akan dikemas kini pada paparan ini dan cuba diselaraskan ke Google Sheets.</p>
-            </form>
         </div>
     </section>
 </div>
@@ -291,46 +196,12 @@
 <script src="config.js"></script>
 <script>
 const STORAGE_KEY = "last_permohonan_ict";
-const PILIHAN_ALAT = [
-    "LAPTOP", "PROJEKTOR", "KABEL HDMI", "EXTENSION WIRE",
-    "CAMERA / WEBCAM", "SPEAKER", "HEADPHONE"
-];
-
-let dataSemasa = null;
-
-function paksaHurufBesar(el) {
-    if (!el) return;
-    const asal = el.value;
-    const besar = asal.toUpperCase();
-    if (asal === besar) return;
-    const s = el.selectionStart;
-    const e = el.selectionEnd;
-    el.value = besar;
-    if (typeof s === "number" && typeof e === "number") {
-        try { el.setSelectionRange(s, e); } catch (_) {}
-    }
-}
 
 function kemasKiniPautanSemak(noRujukan) {
     const ref = String(noRujukan || "").trim();
     const url = ref ? `semak.html?q=${encodeURIComponent(ref)}` : "semak.html";
     document.getElementById("btnSemak").href = url;
     document.getElementById("linkSemakInline").href = url;
-}
-
-function muatData() {
-    let raw = null;
-    try { raw = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null"); } catch (_) {}
-    const params = new URLSearchParams(window.location.search);
-    const refParam = params.get("ref") || "";
-
-    if (!raw && !refParam) {
-        window.location.replace("borang.html");
-        return;
-    }
-
-    dataSemasa = raw || { no_rujukan: refParam };
-    renderRingkasan(dataSemasa);
 }
 
 function renderRingkasan(d) {
@@ -350,135 +221,24 @@ function renderRingkasan(d) {
     document.getElementById("v_pdf").textContent = d.lampiran_nama || (d.lampiran_pdf ? "Lampiran PDF dimuat naik" : "-");
 }
 
-function parsePeralatan(str) {
-    const parts = String(str || "").split(",").map(s => s.trim()).filter(Boolean);
-    if (!parts.length) return [{ alat: "", qty: 1 }];
-    return parts.map(p => {
-        const m = p.match(/^(.+?)\s*\((\d+)\)$/);
-        return m ? { alat: m[1].trim().toUpperCase(), qty: Number(m[2]) || 1 } : { alat: p.toUpperCase(), qty: 1 };
-    });
-}
+function muatData() {
+    let raw = null;
+    try { raw = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null"); } catch (_) {}
+    const params = new URLSearchParams(window.location.search);
+    const refParam = params.get("ref") || "";
 
-function addEditRow(alatVal = "", qtyVal = 1) {
-    const c = document.getElementById("e_alatContainer");
-    const div = document.createElement("div");
-    div.className = "alat-row";
-    const opts = ['<option value="">-- Pilih Peralatan --</option>'].concat(
-        PILIHAN_ALAT.map(a => `<option value="${a}" ${a === alatVal ? "selected" : ""}>${a}</option>`)
-    );
-    div.innerHTML = `
-        <select class="field-select alat-select" required>${opts.join("")}</select>
-        <input type="number" class="field-input alat-qty" min="1" value="${Number(qtyVal) || 1}" required>
-        <button type="button" class="btn-remove" onclick="removeEditRow(this)">X</button>
-    `;
-    c.appendChild(div);
-}
+    if (!raw && !refParam) {
+        window.location.replace("borang.html");
+        return;
+    }
 
-function removeEditRow(btn) {
-    const c = document.getElementById("e_alatContainer");
-    if (c.children.length > 1) btn.parentElement.remove();
-}
-
-function bukaEdit() {
-    if (!dataSemasa) return;
-    document.getElementById("e_nama").value = dataSemasa.nama_pemohon || "";
-    document.getElementById("e_unit").value = dataSemasa.unit || "";
-    document.getElementById("e_jawatan").value = dataSemasa.jawatan || "";
-    document.getElementById("e_tempat").value = dataSemasa.tempat_digunakan || "";
-    document.getElementById("e_pinjam").value = (dataSemasa.tarikh_dipinjam || "").slice(0, 10);
-    document.getElementById("e_pulang").value = (dataSemasa.tarikh_dijangka_pulang || "").slice(0, 10);
-    document.getElementById("e_tujuan").value = dataSemasa.tujuan || "";
-    document.getElementById("e_catatan").value = dataSemasa.catatan || "";
-
-    const container = document.getElementById("e_alatContainer");
-    container.innerHTML = "";
-    parsePeralatan(dataSemasa.peralatan).forEach(item => addEditRow(item.alat, item.qty));
-
-    const panel = document.getElementById("editPanel");
-    panel.style.display = "block";
-    panel.scrollIntoView({ behavior: "smooth" });
-}
-
-function tutupEdit() {
-    document.getElementById("editPanel").style.display = "none";
+    renderRingkasan(raw || { no_rujukan: refParam });
 }
 
 function kembaliBorangKosong() {
     sessionStorage.removeItem(STORAGE_KEY);
     window.location.href = "borang.html";
 }
-
-document.getElementById("editForm").addEventListener("input", (e) => {
-    if (e.target && e.target.classList && e.target.classList.contains("auto-upper")) {
-        paksaHurufBesar(e.target);
-    }
-});
-
-document.getElementById("editForm").addEventListener("submit", async (e) => {
-    e.preventDefault();
-    const btn = document.getElementById("btnSimpanEdit");
-    btn.disabled = true;
-    btn.textContent = "MENYIMPAN...";
-
-    try {
-        const pinjam = document.getElementById("e_pinjam").value;
-        const pulang = document.getElementById("e_pulang").value;
-        if (pinjam && pulang && pulang < pinjam) {
-            alert("Tarikh Dijangka Pulang tidak boleh lebih awal daripada Tarikh Dipinjam.");
-            return;
-        }
-
-        const rows = [...document.querySelectorAll("#e_alatContainer .alat-row")];
-        const labels = [];
-        let totalQty = 0;
-        rows.forEach(r => {
-            const alat = r.querySelector(".alat-select").value.trim();
-            const qty = parseInt(r.querySelector(".alat-qty").value, 10) || 0;
-            if (alat && qty >= 1) {
-                labels.push(`${alat} (${qty})`);
-                totalQty += qty;
-            }
-        });
-        if (!labels.length || totalQty < 1) {
-            alert("Sila pilih sekurang-kurangnya satu peralatan.");
-            return;
-        }
-
-        const updated = {
-            ...dataSemasa,
-            nama_pemohon: document.getElementById("e_nama").value.trim().toUpperCase(),
-            unit: document.getElementById("e_unit").value.trim(),
-            jawatan: document.getElementById("e_jawatan").value.trim().toUpperCase(),
-            tempat_digunakan: document.getElementById("e_tempat").value.trim().toUpperCase(),
-            peralatan: labels.join(", "),
-            kuantiti: totalQty,
-            tarikh_dipinjam: pinjam,
-            tarikh_dijangka_pulang: pulang,
-            tujuan: document.getElementById("e_tujuan").value.trim().toUpperCase(),
-            catatan: document.getElementById("e_catatan").value.trim().toUpperCase()
-        };
-
-        try {
-            const res = await apiPost({
-                action: "edit_submission",
-                id: updated.id || "",
-                no_rujukan: updated.no_rujukan || "",
-                ...updated
-            });
-            if (res && res.ok) {
-                alert("Perubahan berjaya dikemas kini ke Google Sheets.");
-            }
-        } catch (_) {}
-
-        dataSemasa = updated;
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-        renderRingkasan(updated);
-        tutupEdit();
-    } finally {
-        btn.disabled = false;
-        btn.textContent = "Simpan Perubahan";
-    }
-});
 
 document.addEventListener("DOMContentLoaded", muatData);
 </script>
