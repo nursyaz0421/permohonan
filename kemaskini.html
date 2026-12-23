@@ -7,13 +7,46 @@
     <title>Kemaskini Permohonan</title>
     <style>
         * { box-sizing: border-box; }
-        body { margin: 0; padding: 18px 14px 40px; font-family: Arial, Helvetica, sans-serif; background: #FCFAFA; color: #111; }
-        .wrap { max-width: 760px; margin: 0 auto; background: #fff; border-radius: 16px; padding: 24px; border: 1px solid #ddd; }
+        body { 
+            margin: 0; 
+            padding: 18px 14px 40px; 
+            font-family: Arial, Helvetica, sans-serif; 
+            background: #FCFAFA; 
+            color: #111; 
+        }
+        .wrap { 
+            max-width: 760px;
+            margin: 0 auto;
+            background: #fff;
+            border-radius: 16px; 
+            padding: 24px;
+            border: 1px solid #ddd; 
+        }
         .field { margin-bottom: 14px; }
-        label { display: block; font-size: 12.5px; font-weight: bold; margin-bottom: 5px; text-transform: uppercase; }
-        input, select, textarea { width: 100%; padding: 10px 12px; border-radius: 8px; border: 1px solid #777; font-size: 14px; background: #fff; }
+        label { 
+            display: block; 
+            font-size: 12.5px; 
+            font-weight: bold; 
+            margin-bottom: 5px; 
+            text-transform: uppercase; 
+        }
+        input, select, textarea { 
+            width: 100%; 
+            padding: 10px 12px;
+            border-radius: 8px; 
+            border: 1px solid #777;
+            font-size: 14px; 
+            background: #fff; 
+        }
         .auto-upper { text-transform: uppercase; }
-        .btn { padding: 11px 22px; border-radius: 10px; border: 1px solid #444; background: #67B14E; font-weight: 800; cursor: pointer; }
+        .btn { 
+            padding: 11px 22px; 
+            border-radius: 10px;
+            border: 1px solid #444; 
+            background: #67B14E; 
+            font-weight: 800;
+            cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -25,7 +58,22 @@
     <div id="infoBox" style="background:#f5f5f5; padding:12px 14px; border-radius:10px; margin-bottom:16px;">Memuatkan rekod...</div>
     <form id="formKemaskini">
         <div class="field">
-            <label for="status">Status Permohonan</label>
+            <label for="no_siri_pendaftaran">NO. SIRI PENDAFTARAN (LAPTOP)</label>
+            <select id="no_siri_pendaftaran">
+                <option value="">-- PILIH LAPTOP --</option>
+                <option value="LAPTOP 1">5CD4273NBP (1)</option>
+                <option value="LAPTOP 2">5CD4273NBM (2)</option>
+                <option value="LAPTOP 3">5CD4273NBB (3)</option>
+                <option value="LAPTOP 4">5CD3208IZT (4)</option>
+                <option value="LAPTOP 5">5CD3208201 (5)</option>
+                <option value="LAPTOP 6">5CD8316FWF (6)</option>
+                <option value="LAPTOP 7">5CD8316FWD (7)</option>
+                <option value="LAPTOP 8">5CD8316FW6 (8)</option>
+                <option value="LAPTOP 9">C02W24IJHV29 (9)</option>
+            </select>
+        </div>        
+        <div class="field">
+            <label for="status">STATUS PERMOHONAN</label>
             <select id="status">
                 <option value="BAHARU">BAHARU</option>
                 <option value="DILULUSKAN">DILULUSKAN</option>
@@ -33,54 +81,42 @@
             </select>
         </div>
         <div class="field">
-            <label for="diluluskan_oleh">Diluluskan Oleh</label>
+            <label for="diluluskan_oleh">DILULUSKAN OLEH:</label>
             <select id="diluluskan_oleh">
-                <option value="">-- Pilih Pegawai Pelulus --</option>
-                <option value="Puan Arlina Binti Mohd Amin">Puan Arlina Binti Mohd Amin</option>
-                <option value="Puan Nor Hanimi Binti Tumiran">Puan Nor Hanimi Binti Tumiran</option>
-                <option value="Puan Norain Binti Mohamad Sharif">Puan Norain Binti Mohamad Sharif</option>
-                <option value="Puan Shazlin Binti Ahmad">Puan Shazlin Binti Ahmad</option>
+                <option value="">-- PILIH PEGAWAI PELULUS --</option>
+                <option value="Puan Arlina Binti Mohd Amin">PUAN ARLINA BINTI MOHD AMIN</option>
+                <option value="Puan Nor Hanimi Binti Tumiran">PUAN NOR HANIMI BINTI TUMIRAN</option>
+                <option value="Puan Norain Binti Mohamad Sharif">PUAN NORAIN BINTI MOHAMAD SHARIF</option>
+                <option value="Puan Shazlin Binti Ahmad">PUAN SHAZLIN BINTI AHMAD</option>
             </select>
         </div>
         <div class="field">
-            <label for="tarikh_hantar">Tarikh Hantar</label>
+            <label for="tarikh_hantar">TARIKH DIHANTAR</label>
             <input type="date" id="tarikh_hantar">
         </div>
         <div class="field">
-            <label for="status_penghantaran">Status Penghantaran</label>
+            <label for="status_penghantaran">STATUS PENGHANTARAN</label>
             <select id="status_penghantaran">
                 <option value="BELUM DIHANTAR">BELUM DIHANTAR</option>
-                <option value="SEDANG DIHANTAR">SEDANG DIHANTAR</option>
-                <option value="TELAH DIHANTAR">TELAH DIHANTAR</option>
                 <option value="DIPULANGKAN">DIPULANGKAN</option>
             </select>
         </div>
         <div class="field">
-            <label for="siapa_penerima">Siapa Penerima</label>
+            <label for="siapa_penerima">DITERIMA OLEH:</label>
             <select id="siapa_penerima">
-                <option value="">-- Pilih Penerima --</option>
-                <option value="Puan Arlina Binti Mohd Amin">Puan Arlina Binti Mohd Amin</option>
-                <option value="Puan Nor Hanimi Binti Tumiran">Puan Nor Hanimi Binti Tumiran</option>
-                <option value="Puan Norain Binti Mohamad Sharif">Puan Norain Binti Mohamad Sharif</option>
-                <option value="Puan Shazlin Binti Ahmad">Puan Shazlin Binti Ahmad</option>
+                <option value="">-- PILIH PENERIMA --</option>
+                <option value="Puan Arlina Binti Mohd Amin">PUAN ARLINA BINTI MOHD AMIN</option>
+                <option value="Puan Nor Hanimi Binti Tumiran">PUAN NOR HANIMI BINTI TUMIRAN</option>
+                <option value="Puan Norain Binti Mohamad Sharif">PUAN NORAIN BINTI MMOHAMAD SHARIF</option>
+                <option value="Puan Shazlin Binti Ahmad">PUAN SHAZLIN BINTI AHMAD</option>
             </select>
         </div>
         <div class="field">
-            <label for="siapa_pemulang">Siapa Pemulang</label>
+            <label for="siapa_pemulang">DIPULANGKAN OLEH:</label>
             <input type="text" id="siapa_pemulang" class="auto-upper">
         </div>
         <div class="field">
-            <label for="no_siri_pendaftaran">No. Siri Pendaftaran (Laptop)</label>
-            <select id="no_siri_pendaftaran">
-                <option value="">-- Pilih Laptop --</option>
-                <option value="LAPTOP 1">LAPTOP 1</option>
-                <option value="LAPTOP 2">LAPTOP 2</option>
-                <option value="LAPTOP 3">LAPTOP 3</option>
-                <option value="LAPTOP 4">LAPTOP 4</option>
-            </select>
-        </div>
-        <div class="field">
-            <label for="catatan_admin">Catatan Admin</label>
+            <label for="catatan_admin">CATATAN ADMIN</label>
             <textarea id="catatan_admin" class="auto-upper" rows="3"></textarea>
         </div>
         <button type="submit" id="btnSimpan" class="btn">SIMPAN PERUBAHAN</button>
