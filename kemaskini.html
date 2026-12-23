@@ -75,17 +75,22 @@
             font-weight: 700;
             color: #1f2937;
         }
-        .summary-stack {
+        .summary-list {
             display: flex;
             flex-direction: column;
             gap: 7px;
             font-size: 13px;
-            line-height: 1.45;
         }
         .summary-item {
             display: flex;
-            gap: 6px;
-            align-items: flex-start;
+            flex-direction: column;
+            gap: 2px;
+            padding-bottom: 6px;
+            border-bottom: 1px dashed #d1d5db;
+        }
+        .summary-item:last-child {
+            padding-bottom: 0;
+            border-bottom: none;
         }
         .summary-label {
             font-weight: 700;
@@ -280,7 +285,7 @@ async function loadDetail() {
                 <span class="ref-code">${escapeHtml(r.no_rujukan || "-")}</span>
                 <span class="applicant-name">${escapeHtml(r.nama_pemohon || "-")}</span>
             </div>
-            <div class="summary-stack">
+            <div class="summary-list">
                 <div class="summary-item">
                     <span class="summary-label">Unit:</span>
                     <span class="summary-value">${escapeHtml(r.unit || "-")}</span>
