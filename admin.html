@@ -56,7 +56,7 @@
             gap: 8px;
             flex-wrap: wrap;
             align-items: center;
-            margin-bottom: 14px;
+            flex-shrink: 0;
         }
         .btn {
             padding: 9px 14px;
@@ -83,6 +83,62 @@
             object-fit: contain;
             display: block;
         }
+
+        /* Hamburger (mobile) & menu gabungan */
+        .hamburger-btn {
+            display: none;
+            width: 40px;
+            height: 40px;
+            border-radius: 10px;
+            border: 1px solid #d1d5db;
+            background: #fff;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            gap: 5px;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .hamburger-btn span {
+            display: block;
+            width: 18px;
+            height: 2px;
+            background: #111827;
+            border-radius: 2px;
+        }
+        .mobile-menu {
+            display: none;
+            flex-direction: column;
+            background: #fff;
+            border: 1px solid #e5e7eb;
+            border-radius: 14px;
+            padding: 8px;
+            margin-bottom: 14px;
+            box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+        }
+        .mobile-menu a,
+        .mobile-menu button {
+            width: 100%;
+            text-align: left;
+            background: transparent;
+            border: none;
+            padding: 11px 14px;
+            border-radius: 10px;
+            text-decoration: none;
+            color: #111827;
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            font-family: inherit;
+        }
+        .mobile-menu a:hover,
+        .mobile-menu button:hover {
+            background: #f3f4f6;
+        }
+        .mobile-menu .menu-logout {
+            color: #b91c1c;
+        }
+
         .table-wrap {
             overflow-x: auto;
             background: #fff;
@@ -118,10 +174,35 @@
         .col-catatan { min-width: 140px; }
         .col-pdf { text-align: center; white-space: nowrap; }
 
-        @media (max-width: 600px) {
+        @media (max-width: 640px) {
             body { padding: 14px 10px 32px; }
+            .top-header {
+                flex-wrap: nowrap;
+                align-items: center;
+            }
+            .toolbar {
+                display: none;
+            }
+            .hamburger-btn {
+                display: inline-flex;
+            }
+            .mobile-menu.open {
+                display: flex;
+            }
+            .brand-logo {
+                width: 38px;
+                height: 38px;
+            }
             .brand-title { font-size: 13.5px; }
-            .btn { padding: 8px 11px; font-size: 12px; }
+            .table-wrap .btn {
+                padding: 7px 10px;
+                font-size: 12px;
+            }
+        }
+        @media (min-width: 641px) {
+            .mobile-menu {
+                display: none !important;
+            }
         }
     </style>
 </head>
@@ -135,12 +216,16 @@
                 <div id="adminLabel" class="admin-sub">Memuatkan...</div>
             </div>
         </div>
-        <div class="toolbar" style="margin:0;">
-            <a href="laporan.html" class="btn btn-green">Laporan Bulanan</a>
-            <a href="borang.html" class="btn" title="Borang"><img src="icon/document.png" class="icon-img" alt="Borang"></a>
-            <button type="button" class="btn" title="Log Keluar" onclick="logoutAdmin()"><img src="icon/logout.png" class="icon-img" alt="Log Keluar"></button>
-        </div>
+        <nav class="toolbar" id="adminNavLinks">
+            <a href="laporan.html" class="btn btn-green" data-label="Laporan Bulanan">Laporan Bulanan</a>
+            <a href="borang.html" class="btn" title="Borang" data-label="Borang Permohonan"><img src="icon/document.png" class="icon-img" alt="Borang"></a>
+            <button type="button" class="btn" title="Log Keluar" data-label="Log Keluar" data-action="logout" onclick="logoutAdmin()"><img src="icon/logout.png" class="icon-img" alt="Log Keluar"></button>
+        </nav>
+        <button type="button" class="hamburger-btn" id="hamburgerBtn" aria-label="Buka Menu" aria-expanded="false">
+            <span></span><span></span><span></span>
+        </button>
     </header>
+    <div class="mobile-menu" id="mobileMenu" aria-label="Menu Admin Mudah Alih"></div>
 
     <div class="table-wrap">
         <table>
@@ -184,6 +269,35 @@
 <script>
 const session = requireAdminOrRedirect();
 let rowsCache = [];
+
+function pasangMenuAdminMudahAlih() {
+    const nav = document.getElementById("adminNavLinks");
+    const btn = document.getElementById("hamburgerBtn");
+    const menu = document.getElementById("mobileMenu");
+    if (!nav || !btn || !menu) return;
+
+    menu.innerHTML = [...nav.children].map(el => {
+        const label = el.dataset.label || el.title || el.textContent.trim();
+        if (el.tagName === "A") {
+            return `<a href="${el.getAttribute("href")}">${escapeHtml(label)}</a>`;
+        }
+        const isLogout = el.dataset.action === "logout";
+        return `<button type="button" class="${isLogout ? "menu-logout" : ""}" onclick="logoutAdmin()">${escapeHtml(label)}</button>`;
+    }).join("");
+
+    btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const open = menu.classList.toggle("open");
+        btn.setAttribute("aria-expanded", String(open));
+    });
+
+    document.addEventListener("click", (e) => {
+        if (!menu.contains(e.target) && !btn.contains(e.target)) {
+            menu.classList.remove("open");
+            btn.setAttribute("aria-expanded", "false");
+        }
+    });
+}
 
 function logoutAdmin() {
     clearAdminSession();
@@ -235,6 +349,8 @@ async function loadRekod() {
         tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Ralat sambungan: ${escapeHtml(err.message)}</td></tr>`;
     }
 }
+
+document.addEventListener("DOMContentLoaded", pasangMenuAdminMudahAlih);
 loadRekod();
 </script>
 </body>
