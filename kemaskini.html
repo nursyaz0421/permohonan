@@ -7,55 +7,154 @@
     <title>Kemaskini Permohonan</title>
     <style>
         * { box-sizing: border-box; }
-        body { 
-            margin: 0; 
-            padding: 18px 14px 40px; 
-            font-family: Arial, Helvetica, sans-serif; 
-            background: #FCFAFA; 
-            color: #111; 
+        body {
+            margin: 0;
+            padding: 18px 14px 40px;
+            font-family: Arial, Helvetica, sans-serif;
+            background: #FCFAFA;
+            color: #111;
         }
-        .wrap { 
+        .wrap {
             max-width: 760px;
             margin: 0 auto;
             background: #fff;
-            border-radius: 16px; 
+            border-radius: 16px;
             padding: 24px;
-            border: 1px solid #ddd; 
+            border: 1px solid #ddd;
+            box-shadow: 0 6px 18px rgba(0, 0, 0, 0.04);
+        }
+        .update-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            margin-bottom: 16px;
+            flex-wrap: wrap;
+        }
+        .update-header h2 {
+            margin: 0;
+            font-size: 20px;
+            font-weight: 800;
+            color: #111827;
+        }
+        .back-link {
+            font-size: 13px;
+            font-weight: 700;
+            color: #1d4ed8;
+            text-decoration: none;
+            white-space: nowrap;
+        }
+        .back-link:hover {
+            text-decoration: underline;
+        }
+        .summary-card {
+            background: #f3f4f6;
+            border: 1px solid #e5e7eb;
+            border-radius: 12px;
+            padding: 14px 16px;
+            margin-bottom: 18px;
+        }
+        .summary-top {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            padding-bottom: 10px;
+            margin-bottom: 10px;
+            border-bottom: 1px solid #e5e7eb;
+        }
+        .ref-code {
+            font-size: 14px;
+            font-weight: 800;
+            color: #111827;
+            letter-spacing: 0.3px;
+        }
+        .applicant-name {
+            font-size: 13.5px;
+            font-weight: 700;
+            color: #1f2937;
+        }
+        .summary-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 8px 18px;
+            font-size: 13px;
+        }
+        .summary-item {
+            display: flex;
+            gap: 6px;
+            align-items: baseline;
+        }
+        .summary-label {
+            font-weight: 700;
+            color: #4b5563;
+            white-space: nowrap;
+        }
+        .summary-value {
+            color: #111827;
+            font-weight: 600;
+        }
+        .summary-actions {
+            margin-top: 12px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        .btn-pdf-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 12px;
+            border-radius: 8px;
+            background: #ffffff;
+            border: 1px solid #cbd5e1;
+            color: #1d4ed8;
+            font-size: 12.5px;
+            font-weight: 700;
+            text-decoration: none;
+        }
+        .btn-pdf-pill:hover {
+            background: #eff6ff;
         }
         .field { margin-bottom: 14px; }
-        label { 
-            display: block; 
-            font-size: 12.5px; 
-            font-weight: bold; 
-            margin-bottom: 5px; 
-            text-transform: uppercase; 
+        label {
+            display: block;
+            font-size: 12.5px;
+            font-weight: bold;
+            margin-bottom: 5px;
+            text-transform: uppercase;
         }
-        input, select, textarea { 
-            width: 100%; 
+        input, select, textarea {
+            width: 100%;
             padding: 10px 12px;
-            border-radius: 8px; 
+            border-radius: 8px;
             border: 1px solid #777;
-            font-size: 14px; 
-            background: #fff; 
+            font-size: 14px;
+            background: #fff;
         }
         .auto-upper { text-transform: uppercase; }
-        .btn { 
-            padding: 11px 22px; 
+        .btn {
+            padding: 11px 22px;
             border-radius: 10px;
-            border: 1px solid #444; 
-            background: #67B14E; 
+            border: 1px solid #444;
+            background: #67B14E;
             font-weight: 800;
             cursor: pointer;
+        }
+        @media (max-width: 600px) {
+            .wrap { padding: 18px 14px; }
+            .summary-grid { grid-template-columns: 1fr; }
         }
     </style>
 </head>
 <body>
 <div class="wrap">
-    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
-        <h2 style="margin:0;">Kemaskini Permohonan</h2>
-        <a href="admin.html">← Kembali ke Admin</a>
+    <div class="update-header">
+        <h2>Kemaskini Permohonan</h2>
+        <a href="admin.html" class="back-link">&larr; Kembali ke Admin</a>
     </div>
-    <div id="infoBox" style="background:#f5f5f5; padding:12px 14px; border-radius:10px; margin-bottom:16px;">Memuatkan rekod...</div>
+    <div id="infoBox" class="summary-card">Memuatkan rekod...</div>
     <form id="formKemaskini">
         <div class="field">
             <label for="no_siri_pendaftaran">NO. SIRI PENDAFTARAN (LAPTOP)</label>
@@ -71,7 +170,7 @@
                 <option value="LAPTOP 8">5CD8316FW6 (8)</option>
                 <option value="LAPTOP 9">C02W24IJHV29 (9)</option>
             </select>
-        </div>        
+        </div>
         <div class="field">
             <label for="status">STATUS PERMOHONAN</label>
             <select id="status">
@@ -107,7 +206,7 @@
                 <option value="">-- PILIH PENERIMA --</option>
                 <option value="Puan Arlina Binti Mohd Amin">PUAN ARLINA BINTI MOHD AMIN</option>
                 <option value="Puan Nor Hanimi Binti Tumiran">PUAN NOR HANIMI BINTI TUMIRAN</option>
-                <option value="Puan Norain Binti Mohamad Sharif">PUAN NORAIN BINTI MMOHAMAD SHARIF</option>
+                <option value="Puan Norain Binti Mohamad Sharif">PUAN NORAIN BINTI MOHAMAD SHARIF</option>
                 <option value="Puan Shazlin Binti Ahmad">PUAN SHAZLIN BINTI AHMAD</option>
             </select>
         </div>
@@ -167,9 +266,29 @@ async function loadDetail() {
         }
         const r = res.data;
         document.getElementById("infoBox").innerHTML = `
-            <strong>${escapeHtml(r.no_rujukan)}</strong> — ${escapeHtml(r.nama_pemohon)} (${escapeHtml(r.unit)})<br>
-            Peralatan: ${escapeHtml(r.peralatan)} | Tarikh Pinjam: ${formatTarikhMY(r.tarikh_dipinjam)}
-            ${r.lampiran_pdf ? `<br><a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat Lampiran PDF</a>` : ""}
+            <div class="summary-top">
+                <span class="ref-code">${escapeHtml(r.no_rujukan || "-")}</span>
+                <span class="applicant-name">${escapeHtml(r.nama_pemohon || "-")}</span>
+            </div>
+            <div class="summary-grid">
+                <div class="summary-item">
+                    <span class="summary-label">Unit:</span>
+                    <span class="summary-value">${escapeHtml(r.unit || "-")}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Tarikh Pinjam:</span>
+                    <span class="summary-value">${formatTarikhMY(r.tarikh_dipinjam)}</span>
+                </div>
+                <div class="summary-item">
+                    <span class="summary-label">Peralatan:</span>
+                    <span class="summary-value">${escapeHtml(r.peralatan || "-")}</span>
+                </div>
+            </div>
+            ${r.lampiran_pdf ? `
+                <div class="summary-actions">
+                    <a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener" class="btn-pdf-pill">Lihat Lampiran PDF</a>
+                </div>
+            ` : ""}
         `;
         setSelectValue("status", r.status || "BAHARU");
         setSelectValue("diluluskan_oleh", r.diluluskan_oleh || "");
