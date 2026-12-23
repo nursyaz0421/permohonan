@@ -13,7 +13,6 @@
         .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
         .btn { padding: 9px 14px; border-radius: 8px; border: 1px solid #444; background: #fff; font-weight: bold; text-decoration: none; color: #111; cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; }
         .btn-green { background: #67B14E; }
-        .btn-blue { background: #2b5b84; color: #fff; border-color: #1d405d; }
         .icon-img { width: 18px; height: 18px; object-fit: contain; display: block; }
         .table-wrap { overflow-x: auto; background: #fff; border-radius: 12px; border: 1px solid #ddd; }
         table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
@@ -43,7 +42,6 @@
         </div>
         <div class="toolbar" style="margin:0;">
             <a href="laporan.html" class="btn btn-green">Laporan Bulanan</a>
-            <button type="button" class="btn btn-blue" onclick="exportCsv()">Eksport CSV</button>
             <a href="borang.html" class="btn" title="Borang"><img src="icon/document.png" class="icon-img" alt="Borang"></a>
             <button type="button" class="btn" title="Log Keluar" onclick="logoutAdmin()"><img src="icon/logout.png" class="icon-img" alt="Log Keluar"><span>Log Keluar</span></button>
         </div>
@@ -95,28 +93,6 @@ let rowsCache = [];
 function logoutAdmin() {
     clearAdminSession();
     window.location.href = "login.html";
-}
-
-function exportCsv() {
-    if (!rowsCache.length) return alert("Tiada data untuk dieksport.");
-    const headers = [
-        "id","no_rujukan","nama_pemohon","unit","jawatan","peralatan","kuantiti",
-        "tempat_digunakan","tarikh_dipinjam","tarikh_dijangka_pulang","status",
-        "diluluskan_oleh","tarikh_dikeluarkan","tarikh_hantar","status_penghantaran",
-        "siapa_penerima","siapa_pemulang","no_siri_pendaftaran","tujuan","catatan",
-        "catatan_admin","lampiran_pdf"
-    ];
-    const lines = [headers.join(",")];
-    rowsCache.forEach(r => {
-        lines.push(headers.map(h => `"${String(r[h] ?? "").replace(/"/g, '""')}"`).join(","));
-    });
-    const blob = new Blob(["\uFEFF" + lines.join("\n")], { type: "text/csv;charset=utf-8;" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url;
-    a.download = "senarai_permohonan_ict.csv";
-    a.click();
-    setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 async function loadRekod() {
