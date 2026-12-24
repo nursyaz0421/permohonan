@@ -335,6 +335,11 @@ const NAMA_BULAN_MY = {
     "09": "September", "10": "Oktober", "11": "November", "12": "Disember"
 };
 
+function toUpperSafe(val) {
+    const s = String(val ?? "").trim();
+    return s ? s.toUpperCase() : "-";
+}
+
 function pasangMenuAdminMudahAlih() {
     const nav = document.getElementById("adminNavLinks");
     const btn = document.getElementById("hamburgerBtn");
@@ -431,22 +436,22 @@ function renderJadualAdmin(rows) {
     tbody.innerHTML = rows.map(r => `
         <tr>
             <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
-            <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}${r.jawatan ? `<br><small>(${escapeHtml(r.jawatan)})</small>` : ""}</td>
-            <td class="nowrap">${escapeHtml(r.unit)}</td>
+            <td class="col-pemohon">${escapeHtml(toUpperSafe(r.nama_pemohon))}${r.jawatan ? `<br><small>(${escapeHtml(toUpperSafe(r.jawatan))})</small>` : ""}</td>
+            <td class="nowrap">${escapeHtml(toUpperSafe(r.unit))}</td>
             <td class="col-aset">${escapeHtml(r.peralatan || "-")}</td>
             <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
             <td>${escapeHtml(r.tempat_digunakan)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
             <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
-            <td class="nowrap">${escapeHtml(r.status || "BAHARU")}</td>
-            <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
-            <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh || "-")}</td>
+            <td class="nowrap">${escapeHtml(toUpperSafe(r.status || "BAHARU"))}</td>
+            <td class="nowrap">${escapeHtml(toUpperSafe(r.no_siri_pendaftaran))}</td>
+            <td class="col-pelulus">${escapeHtml(toUpperSafe(r.diluluskan_oleh))}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dikeluarkan || r.tarikh_dipinjam)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
-            <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
-            <td class="col-penghantar">${escapeHtml(r.siapa_pemulang || "-")}</td>
-            <td class="col-penerima">${escapeHtml(r.siapa_penerima || "-")}</td>
+            <td class="nowrap">${escapeHtml(toUpperSafe(r.status_penghantaran || "BELUM DIHANTAR"))}</td>
+            <td class="col-penghantar">${escapeHtml(toUpperSafe(r.siapa_pemulang))}</td>
+            <td class="col-penerima">${escapeHtml(toUpperSafe(r.siapa_penerima))}</td>
             <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
             <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
             <td class="col-pdf">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat PDF</a>` : "-"}</td>
