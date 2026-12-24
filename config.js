@@ -1,8 +1,16 @@
 window.APP_CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyCwORDn7wCeC2jtQ6XCTMalDdIPKsMPU33ezqg4lIHvS_4lTNfhoMNPvF5Im2jHXG8nw/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzYZhyY9lZV45XIMKE6SeaEmsROKfGenNo4zU1IHGM61nNBPyP6doemhrg0Iyi-VtmDPw/exec",
   SYSTEM_NAME: "Sistem Permohonan Pergerakan / Pinjaman Aset Alih ICT",
   SESSION_TIMEOUT_MS: 30 * 60 * 1000
 };
+
+function getAppsScriptUrl_() {
+  const raw = String(window.APP_CONFIG?.APPS_SCRIPT_URL || "").trim();
+  if (!raw) {
+    throw new Error("APPS_SCRIPT_URL belum dikonfigurasi dalam config.js.");
+  }
+  return new URL(raw);
+}
 
 async function parseJsonResponse_(res) {
   if (!res.ok) {
@@ -12,7 +20,7 @@ async function parseJsonResponse_(res) {
 }
 
 async function apiGet(params) {
-  const url = new URL(window.APP_CONFIG.APPS_SCRIPT_URL);
+  const url = getAppsScriptUrl_();
   Object.keys(params || {}).forEach(k => {
     if (params[k] !== undefined && params[k] !== null) {
       url.searchParams.set(k, params[k]);
@@ -29,7 +37,8 @@ async function apiGet(params) {
 }
 
 async function apiPost(payload) {
-  const res = await fetch(window.APP_CONFIG.APPS_SCRIPT_URL, {
+  const url = getAppsScriptUrl_();
+  const res = await fetch(url.toString(), {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
