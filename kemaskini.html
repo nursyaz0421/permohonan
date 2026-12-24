@@ -166,15 +166,15 @@
             <label for="no_siri_pendaftaran">NO. SIRI PENDAFTARAN (LAPTOP)</label>
             <select id="no_siri_pendaftaran">
                 <option value="">-- PILIH LAPTOP --</option>
-                <option value="LAPTOP 1">5CD4273NBP (1)</option>
-                <option value="LAPTOP 2">5CD4273NBM (2)</option>
-                <option value="LAPTOP 3">5CD4273NBB (3)</option>
-                <option value="LAPTOP 4">5CD3208IZT (4)</option>
-                <option value="LAPTOP 5">5CD3208201 (5)</option>
-                <option value="LAPTOP 6">5CD8316FWF (6)</option>
-                <option value="LAPTOP 7">5CD8316FWD (7)</option>
-                <option value="LAPTOP 8">5CD8316FW6 (8)</option>
-                <option value="LAPTOP 9">C02W24IJHV29 (9)</option>
+                <option value="5CD4273NBP (1)">5CD4273NBP (1)</option>
+                <option value="5CD4273NBM (2)">5CD4273NBM (2)</option>
+                <option value="5CD4273NBB (3)">5CD4273NBB (3)</option>
+                <option value="5CD3208IZT (4)">5CD3208IZT (4)</option>
+                <option value="5CD3208201 (5)">5CD3208201 (5)</option>
+                <option value="5CD8316FWF (6)">5CD8316FWF (6)</option>
+                <option value="5CD8316FWD (7)">5CD8316FWD (7)</option>
+                <option value="5CD8316FW6 (8)">5CD8316FW6 (8)</option>
+                <option value="C02W24IJHV29 (9)">C02W24IJHV29 (9)</option>
             </select>
         </div>
         <div class="field">
@@ -189,10 +189,10 @@
             <label for="diluluskan_oleh">DILULUSKAN OLEH:</label>
             <select id="diluluskan_oleh">
                 <option value="">-- PILIH PEGAWAI PELULUS --</option>
-                <option value="Puan Arlina Binti Mohd Amin">PUAN ARLINA BINTI MOHD AMIN</option>
-                <option value="Puan Nor Hanimi Binti Tumiran">PUAN NOR HANIMI BINTI TUMIRAN</option>
-                <option value="Puan Norain Binti Mohamad Sharif">PUAN NORAIN BINTI MOHAMAD SHARIF</option>
-                <option value="Puan Shazlin Binti Ahmad">PUAN SHAZLIN BINTI AHMAD</option>
+                <option value="PUAN ARLINA BINTI MOHD AMIN">PUAN ARLINA BINTI MOHD AMIN</option>
+                <option value="PUAN NOR HANIMI BINTI TUMIRAN">PUAN NOR HANIMI BINTI TUMIRAN</option>
+                <option value="PUAN NORAIN BINTI MOHAMAD SHARIF">PUAN NORAIN BINTI MOHAMAD SHARIF</option>
+                <option value="PUAN SHAZLIN BINTI AHMAD">PUAN SHAZLIN BINTI AHMAD</option>
             </select>
         </div>
         <div class="field">
@@ -210,10 +210,10 @@
             <label for="siapa_penerima">DITERIMA OLEH:</label>
             <select id="siapa_penerima">
                 <option value="">-- PILIH PENERIMA --</option>
-                <option value="Puan Arlina Binti Mohd Amin">PUAN ARLINA BINTI MOHD AMIN</option>
-                <option value="Puan Nor Hanimi Binti Tumiran">PUAN NOR HANIMI BINTI TUMIRAN</option>
-                <option value="Puan Norain Binti Mohamad Sharif">PUAN NORAIN BINTI MOHAMAD SHARIF</option>
-                <option value="Puan Shazlin Binti Ahmad">PUAN SHAZLIN BINTI AHMAD</option>
+                <option value="PUAN ARLINA BINTI MOHD AMIN">PUAN ARLINA BINTI MOHD AMIN</option>
+                <option value="PUAN NOR HANIMI BINTI TUMIRAN">PUAN NOR HANIMI BINTI TUMIRAN</option>
+                <option value="PUAN NORAIN BINTI MOHAMAD SHARIF">PUAN NORAIN BINTI MOHAMAD SHARIF</option>
+                <option value="PUAN SHAZLIN BINTI AHMAD">PUAN SHAZLIN BINTI AHMAD</option>
             </select>
         </div>
         <div class="field">
@@ -252,14 +252,18 @@ function setSelectValue(selectId, val) {
         el.value = "";
         return;
     }
-    const exists = Array.from(el.options).some(opt => opt.value === clean);
-    if (!exists) {
-        const extra = document.createElement("option");
-        extra.value = clean;
-        extra.textContent = clean;
-        el.appendChild(extra);
+    const matchOpt = Array.from(el.options).find(
+        opt => opt.value.toUpperCase() === clean.toUpperCase()
+    );
+    if (matchOpt) {
+        el.value = matchOpt.value;
+        return;
     }
-    el.value = clean;
+    const extra = document.createElement("option");
+    extra.value = clean.toUpperCase();
+    extra.textContent = clean.toUpperCase();
+    el.appendChild(extra);
+    el.value = extra.value;
 }
 
 function formatPeralatanBaris(val) {
@@ -268,7 +272,7 @@ function formatPeralatanBaris(val) {
         .map(s => s.trim())
         .filter(Boolean);
     if (!parts.length) return "-";
-    return parts.map(p => escapeHtml(p)).join("\n");
+    return parts.map(p => escapeHtml(p.toUpperCase())).join("\n");
 }
 
 async function loadDetail() {
@@ -282,13 +286,13 @@ async function loadDetail() {
         const r = res.data;
         document.getElementById("infoBox").innerHTML = `
             <div class="summary-top">
-                <span class="ref-code">${escapeHtml(r.no_rujukan || "-")}</span>
-                <span class="applicant-name">${escapeHtml(r.nama_pemohon || "-")}</span>
+                <span class="ref-code">${escapeHtml(String(r.no_rujukan || "-").toUpperCase())}</span>
+                <span class="applicant-name">${escapeHtml(String(r.nama_pemohon || "-").toUpperCase())}</span>
             </div>
             <div class="summary-list">
                 <div class="summary-item">
                     <span class="summary-label">Unit:</span>
-                    <span class="summary-value">${escapeHtml(r.unit || "-")}</span>
+                    <span class="summary-value">${escapeHtml(String(r.unit || "-").toUpperCase())}</span>
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">Tarikh Pinjam:</span>
@@ -310,9 +314,9 @@ async function loadDetail() {
         document.getElementById("tarikh_hantar").value = String(r.tarikh_hantar || "").slice(0, 10);
         setSelectValue("status_penghantaran", r.status_penghantaran || "BELUM DIHANTAR");
         setSelectValue("siapa_penerima", r.siapa_penerima || "");
-        document.getElementById("siapa_pemulang").value = r.siapa_pemulang || "";
+        document.getElementById("siapa_pemulang").value = String(r.siapa_pemulang || "").toUpperCase();
         setSelectValue("no_siri_pendaftaran", r.no_siri_pendaftaran || "");
-        document.getElementById("catatan_admin").value = r.catatan_admin || "";
+        document.getElementById("catatan_admin").value = String(r.catatan_admin || "").toUpperCase();
     } catch (err) {
         document.getElementById("infoBox").textContent = "Ralat sambungan: " + err.message;
     }
@@ -335,13 +339,13 @@ document.getElementById("formKemaskini").addEventListener("submit", async (e) =>
             action: "update",
             token: session.token,
             id: Number(id),
-            status: document.getElementById("status").value,
-            diluluskan_oleh: document.getElementById("diluluskan_oleh").value.trim(),
+            status: document.getElementById("status").value.trim().toUpperCase(),
+            diluluskan_oleh: document.getElementById("diluluskan_oleh").value.trim().toUpperCase(),
             tarikh_hantar: document.getElementById("tarikh_hantar").value,
-            status_penghantaran: document.getElementById("status_penghantaran").value,
-            siapa_penerima: document.getElementById("siapa_penerima").value.trim(),
+            status_penghantaran: document.getElementById("status_penghantaran").value.trim().toUpperCase(),
+            siapa_penerima: document.getElementById("siapa_penerima").value.trim().toUpperCase(),
             siapa_pemulang: document.getElementById("siapa_pemulang").value.trim().toUpperCase(),
-            no_siri_pendaftaran: document.getElementById("no_siri_pendaftaran").value.trim(),
+            no_siri_pendaftaran: document.getElementById("no_siri_pendaftaran").value.trim().toUpperCase(),
             catatan_admin: document.getElementById("catatan_admin").value.trim().toUpperCase()
         });
         if (!res.ok) {
