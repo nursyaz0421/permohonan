@@ -140,16 +140,17 @@
             font-size: 14px;
             background: #fff;
         }
-        .siri-row {
+        .siri-stack {
             display: flex;
+            flex-direction: column;
             gap: 8px;
-            align-items: center;
+            align-items: flex-start;
         }
-        .siri-row select {
-            flex: 1;
+        .siri-stack select {
+            width: 100%;
         }
         .btn-add-siri {
-            padding: 10px 14px;
+            padding: 9px 16px;
             border-radius: 8px;
             border: 1px solid #444;
             background: #f3f4f6;
@@ -199,7 +200,6 @@
         }
         @media (max-width: 600px) {
             .wrap { padding: 18px 14px; }
-            .siri-row { flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
@@ -213,7 +213,7 @@
     <form id="formKemaskini">
         <div class="field">
             <label for="no_siri_pendaftaran">NO. SIRI PENDAFTARAN (LAPTOP)</label>
-            <div class="siri-row">
+            <div class="siri-stack">
                 <select id="no_siri_pendaftaran">
                     <option value="">-- PILIH LAPTOP --</option>
                     <option value="5CD4273NBP (1)">5CD4273NBP (1)</option>
@@ -225,7 +225,7 @@
                     <option value="5CD8316FWD (7)">5CD8316FWD (7)</option>
                     <option value="5CD8316FW6 (8)">5CD8316FW6 (8)</option>
                     <option value="C02W24IJHV29 (9)">C02W24IJHV29 (9)</option>
-                </select><br>
+                </select>
                 <button type="button" class="btn-add-siri" onclick="tambahSiriLaptop()">+ Tambah</button>
             </div>
             <div id="senaraiSiriDipilih" class="siri-tags"></div>
