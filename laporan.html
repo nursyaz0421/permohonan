@@ -521,7 +521,7 @@
                 const semua = res.data || [];
                 const rekod = bulanDipilih
                     ? semua.filter(r => {
-                        const src = String(r.tarikh_dipinjam || r.created_at || "").trim();
+                        const src = String(r.tarikh_hantar || r.tarikh_dipinjam || r.created_at || "").trim();
                         return src.slice(0, 7) === bulanDipilih;
                     })
                     : semua;
