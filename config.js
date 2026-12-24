@@ -1,8 +1,15 @@
 window.APP_CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwfThywTYv8gul7oJk2_c4JID4pSO8hHR24Q2n4_0epvtyrA_nliXgQD0qIzFfQ0X6NKg/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyCwORDn7wCeC2jtQ6XCTMalDdIPKsMPU33ezqg4lIHvS_4lTNfhoMNPvF5Im2jHXG8nw/exec",
   SYSTEM_NAME: "Sistem Permohonan Pergerakan / Pinjaman Aset Alih ICT",
   SESSION_TIMEOUT_MS: 30 * 60 * 1000
 };
+
+async function parseJsonResponse_(res) {
+  if (!res.ok) {
+    throw new Error(`Ralat HTTP ${res.status}`);
+  }
+  return res.json();
+}
 
 async function apiGet(params) {
   const url = new URL(window.APP_CONFIG.APPS_SCRIPT_URL);
@@ -12,7 +19,7 @@ async function apiGet(params) {
     }
   });
   const res = await fetch(url.toString(), { method: "GET" });
-  const data = await res.json();
+  const data = await parseJsonResponse_(res);
   if (data && data.unauthorized) {
     clearAdminSession();
     window.location.href = "login.html?timeout=1";
@@ -27,7 +34,7 @@ async function apiPost(payload) {
     headers: { "Content-Type": "text/plain;charset=utf-8" },
     body: JSON.stringify(payload)
   });
-  const data = await res.json();
+  const data = await parseJsonResponse_(res);
   if (data && data.unauthorized) {
     clearAdminSession();
     window.location.href = "login.html?timeout=1";
