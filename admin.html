@@ -211,12 +211,23 @@
         .col-pemohon { min-width: 150px; }
         .col-aset { min-width: 160px; }
         .col-kuantiti { text-align: center; white-space: nowrap; }
-        .col-pelulus { min-width: 140px; }
-        .col-penghantar { min-width: 140px; }
-        .col-penerima { min-width: 150px; }
+        .col-siri {
+            min-width: 185px;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+            font-weight: 700;
+        }
+        .col-pelulus { min-width: 190px; }
+        .col-penghantar { min-width: 150px; }
+        .col-penerima { min-width: 200px; }
         .col-tujuan { min-width: 160px; }
         .col-catatan { min-width: 140px; }
         .col-pdf { text-align: center; white-space: nowrap; }
+        .cell-besar {
+            font-size: 14px;
+            font-weight: 700;
+            line-height: 1.35;
+        }
 
         @media (max-width: 640px) {
             body { padding: 14px 10px 32px; }
@@ -245,6 +256,9 @@
             .table-wrap .btn {
                 padding: 7px 10px;
                 font-size: 12px;
+            }
+            .cell-besar {
+                font-size: 13px;
             }
         }
         @media (min-width: 641px) {
@@ -299,7 +313,7 @@
                     <th colspan="2">TARIKH</th>
                     <th rowspan="2" class="col-catatan">CATATAN</th>
                     <th rowspan="2" class="nowrap">STATUS KELULUSAN</th>
-                    <th rowspan="2" class="nowrap">NO. SIRI PENDAFTARAN (LAPTOP)</th>
+                    <th rowspan="2" class="col-siri">NO. SIRI PENDAFTARAN (LAPTOP)</th>
                     <th rowspan="2" class="col-pelulus">MAKLUMAT PELULUS</th>
                     <th colspan="2">TARIKH</th>
                     <th rowspan="2" class="nowrap">STATUS PENGHANTARAN</th>
@@ -445,13 +459,13 @@ function renderJadualAdmin(rows) {
             <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
             <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
             <td class="nowrap">${escapeHtml(toUpperSafe(r.status || "BAHARU"))}</td>
-            <td class="nowrap">${escapeHtml(toUpperSafe(r.no_siri_pendaftaran))}</td>
-            <td class="col-pelulus">${escapeHtml(toUpperSafe(r.diluluskan_oleh))}</td>
+            <td class="col-siri">${escapeHtml(toUpperSafe(r.no_siri_pendaftaran))}</td>
+            <td class="col-pelulus cell-besar">${escapeHtml(toUpperSafe(r.diluluskan_oleh))}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dikeluarkan || r.tarikh_dipinjam)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
             <td class="nowrap">${escapeHtml(toUpperSafe(r.status_penghantaran || "BELUM DIHANTAR"))}</td>
             <td class="col-penghantar">${escapeHtml(toUpperSafe(r.siapa_pemulang))}</td>
-            <td class="col-penerima">${escapeHtml(toUpperSafe(r.siapa_penerima))}</td>
+            <td class="col-penerima cell-besar">${escapeHtml(toUpperSafe(r.siapa_penerima))}</td>
             <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
             <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
             <td class="col-pdf">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat PDF</a>` : "-"}</td>
