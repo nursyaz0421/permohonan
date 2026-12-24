@@ -17,7 +17,7 @@
             color: #111;
         }
         .page-container {
-            max-width: 100%;
+            width: 100%;
             max-width: 1280px;
             margin: 0 auto;
         }
@@ -140,6 +140,49 @@
             color: #b91c1c;
         }
 
+        /* Bar penapis Bulan / Tahun */
+        .filter-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 10px;
+            flex-wrap: wrap;
+            background: #fff;
+            border: 1px solid #ddd;
+            border-radius: 12px;
+            padding: 10px 14px;
+            margin-bottom: 12px;
+        }
+        .filter-left {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+        .filter-label {
+            font-size: 12.5px;
+            font-weight: 800;
+            text-transform: uppercase;
+            color: #222;
+        }
+        .filter-select {
+            padding: 8px 12px;
+            border-radius: 8px;
+            border: 1px solid #666;
+            background: #EFEFEF;
+            font-size: 13px;
+            font-weight: 700;
+            min-width: 170px;
+        }
+        .btn-reset {
+            background: #f3f4f6;
+        }
+        .filter-info {
+            font-size: 12.5px;
+            color: #555;
+            font-weight: 700;
+        }
+
         .table-wrap {
             overflow-x: auto;
             background: #fff;
@@ -195,6 +238,10 @@
                 height: 38px;
             }
             .brand-title { font-size: 13.5px; }
+            .filter-select {
+                min-width: 140px;
+                flex: 1;
+            }
             .table-wrap .btn {
                 padding: 7px 10px;
                 font-size: 12px;
@@ -227,6 +274,17 @@
         </button>
     </header>
     <div class="mobile-menu" id="mobileMenu" aria-label="Menu Admin Mudah Alih"></div>
+
+    <div class="filter-bar">
+        <div class="filter-left">
+            <label for="filterBulan" class="filter-label">Bulan / Tahun:</label>
+            <select id="filterBulan" class="filter-select" onchange="applyFilterBulan()">
+                <option value="">Semua Bulan</option>
+            </select>
+            <button type="button" class="btn btn-reset" onclick="resetFilterBulan()">Reset</button>
+        </div>
+        <div id="infoRekod" class="filter-info">Memaparkan 0 rekod</div>
+    </div>
 
     <div class="table-wrap">
         <table>
@@ -271,6 +329,12 @@
 const session = requireAdminOrRedirect();
 let rowsCache = [];
 
+const NAMA_BULAN_MY = {
+    "01": "Januari", "02": "Februari", "03": "Mac", "04": "April",
+    "05": "Mei", "06": "Jun", "07": "Julai", "08": "Ogos",
+    "09": "September", "10": "Oktober", "11": "November", "12": "Disember"
+};
+
 function pasangMenuAdminMudahAlih() {
     const nav = document.getElementById("adminNavLinks");
     const btn = document.getElementById("hamburgerBtn");
@@ -305,6 +369,108 @@ function logoutAdmin() {
     window.location.href = "login.html";
 }
 
+function ekstrakTahunBulan(r) {
+    const src = String(r.tarikh_dipinjam || r.created_at || "").trim();
+    const isoMatch = src.match(/^(\d{4})-(\d{2})/);
+    if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}`;
+
+    const d = new Date(src);
+    if (!isNaN(d.getTime())) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        return `${y}-${m}`;
+    }
+    return "";
+}
+
+function labelBulanTahun(ym) {
+    const [y, m] = String(ym || "").split("-");
+    if (!y || !m || !NAMA_BULAN_MY[m]) return ym;
+    return `${NAMA_BULAN_MY[m]} ${y}`;
+}
+
+function populateFilterBulan(rows) {
+    const select = document.getElementById("filterBulan");
+    if (!select) return;
+
+    const prevVal = select.value;
+    const setBulan = new Set();
+
+    rows.forEach(r => {
+        const ym = ekstrakTahunBulan(r);
+        if (ym) setBulan.add(ym);
+    });
+
+    const senarai = [...setBulan].sort((a, b) => b.localeCompare(a));
+
+    select.innerHTML = `<option value="">Semua Bulan</option>` + senarai.map(ym =>
+        `<option value="${escapeHtml(ym)}">${escapeHtml(labelBulanTahun(ym))} (${escapeHtml(ym)})</option>`
+    ).join("");
+
+    if (prevVal && senarai.includes(prevVal)) {
+        select.value = prevVal;
+    }
+}
+
+function renderJadualAdmin(rows) {
+    const tbody = document.getElementById("tbodyRekod");
+    const info = document.getElementById("infoRekod");
+    const bulanDipilih = document.getElementById("filterBulan")?.value || "";
+
+    if (info) {
+        info.textContent = bulanDipilih
+            ? `Memaparkan ${rows.length} rekod (${labelBulanTahun(bulanDipilih)})`
+            : `Memaparkan ${rows.length} rekod (Semua Bulan)`;
+    }
+
+    if (!rows.length) {
+        tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Tiada permohonan untuk bulan yang dipilih.</td></tr>`;
+        return;
+    }
+
+    tbody.innerHTML = rows.map(r => `
+        <tr>
+            <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
+            <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}${r.jawatan ? `<br><small>(${escapeHtml(r.jawatan)})</small>` : ""}</td>
+            <td class="nowrap">${escapeHtml(r.unit)}</td>
+            <td class="col-aset">${escapeHtml(r.peralatan || "-")}</td>
+            <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
+            <td>${escapeHtml(r.tempat_digunakan)}</td>
+            <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
+            <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
+            <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
+            <td class="nowrap">${escapeHtml(r.status || "BAHARU")}</td>
+            <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
+            <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh || "-")}</td>
+            <td class="nowrap">${formatTarikhMY(r.tarikh_dikeluarkan || r.tarikh_dipinjam)}</td>
+            <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
+            <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
+            <td class="col-penghantar">${escapeHtml(r.siapa_pemulang || "-")}</td>
+            <td class="col-penerima">${escapeHtml(r.siapa_penerima || "-")}</td>
+            <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
+            <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
+            <td class="col-pdf">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat PDF</a>` : "-"}</td>
+            <td class="nowrap"><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
+        </tr>
+    `).join("");
+}
+
+function applyFilterBulan() {
+    const bulan = document.getElementById("filterBulan")?.value || "";
+    if (!bulan) {
+        renderJadualAdmin(rowsCache);
+        return;
+    }
+    const tapis = rowsCache.filter(r => ekstrakTahunBulan(r) === bulan);
+    renderJadualAdmin(tapis);
+}
+
+function resetFilterBulan() {
+    const select = document.getElementById("filterBulan");
+    if (select) select.value = "";
+    renderJadualAdmin(rowsCache);
+}
+
 async function loadRekod() {
     if (!session) return;
     document.getElementById("adminLabel").textContent = `Log masuk sebagai: ${session.admin?.nama_admin || "Admin"}`;
@@ -318,34 +484,12 @@ async function loadRekod() {
         }
         rowsCache = res.data || [];
         if (!rowsCache.length) {
+            document.getElementById("infoRekod").textContent = "Memaparkan 0 rekod";
             tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
             return;
         }
-        tbody.innerHTML = rowsCache.map(r => `
-            <tr>
-                <td class="nowrap"><strong>${escapeHtml(r.no_rujukan)}</strong></td>
-                <td class="col-pemohon">${escapeHtml(r.nama_pemohon)}${r.jawatan ? `<br><small>(${escapeHtml(r.jawatan)})</small>` : ""}</td>
-                <td class="nowrap">${escapeHtml(r.unit)}</td>
-                <td class="col-aset">${escapeHtml(r.peralatan || "-")}</td>
-                <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
-                <td>${escapeHtml(r.tempat_digunakan)}</td>
-                <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
-                <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
-                <td class="col-catatan">${escapeHtml(r.catatan || "-")}</td>
-                <td class="nowrap">${escapeHtml(r.status || "BAHARU")}</td>
-                <td class="nowrap">${escapeHtml(r.no_siri_pendaftaran || "-")}</td>
-                <td class="col-pelulus">${escapeHtml(r.diluluskan_oleh || "-")}</td>
-                <td class="nowrap">${formatTarikhMY(r.tarikh_dikeluarkan || r.tarikh_dipinjam)}</td>
-                <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
-                <td class="nowrap">${escapeHtml(r.status_penghantaran || "BELUM DIHANTAR")}</td>
-                <td class="col-penghantar">${escapeHtml(r.siapa_pemulang || "-")}</td>
-                <td class="col-penerima">${escapeHtml(r.siapa_penerima || "-")}</td>
-                <td class="col-tujuan">${escapeHtml(r.tujuan || "-")}</td>
-                <td class="col-catatan">${escapeHtml(r.catatan_admin || "-")}</td>
-                <td class="col-pdf">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat PDF</a>` : "-"}</td>
-                <td class="nowrap"><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
-            </tr>
-        `).join("");
+        populateFilterBulan(rowsCache);
+        applyFilterBulan();
     } catch (err) {
         tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Ralat sambungan: ${escapeHtml(err.message)}</td></tr>`;
     }
