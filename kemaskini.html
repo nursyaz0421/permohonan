@@ -140,6 +140,54 @@
             font-size: 14px;
             background: #fff;
         }
+        .siri-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        .siri-row select {
+            flex: 1;
+        }
+        .btn-add-siri {
+            padding: 10px 14px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            background: #f3f4f6;
+            font-size: 13px;
+            font-weight: 800;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+        .btn-add-siri:hover {
+            background: #e5e7eb;
+        }
+        .siri-tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-top: 8px;
+        }
+        .siri-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 10px;
+            border-radius: 999px;
+            background: #eef2ff;
+            border: 1px solid #c7d2fe;
+            color: #1e3a8a;
+            font-size: 12.5px;
+            font-weight: 700;
+        }
+        .siri-tag button {
+            border: none;
+            background: transparent;
+            color: #b91c1c;
+            font-weight: 800;
+            cursor: pointer;
+            padding: 0 2px;
+            line-height: 1;
+        }
         .auto-upper { text-transform: uppercase; }
         .btn {
             padding: 11px 22px;
@@ -151,6 +199,7 @@
         }
         @media (max-width: 600px) {
             .wrap { padding: 18px 14px; }
+            .siri-row { flex-direction: column; align-items: stretch; }
         }
     </style>
 </head>
@@ -164,18 +213,22 @@
     <form id="formKemaskini">
         <div class="field">
             <label for="no_siri_pendaftaran">NO. SIRI PENDAFTARAN (LAPTOP)</label>
-            <select id="no_siri_pendaftaran">
-                <option value="">-- PILIH LAPTOP --</option>
-                <option value="5CD4273NBP (1)">5CD4273NBP (1)</option>
-                <option value="5CD4273NBM (2)">5CD4273NBM (2)</option>
-                <option value="5CD4273NBB (3)">5CD4273NBB (3)</option>
-                <option value="5CD3208IZT (4)">5CD3208IZT (4)</option>
-                <option value="5CD3208201 (5)">5CD3208201 (5)</option>
-                <option value="5CD8316FWF (6)">5CD8316FWF (6)</option>
-                <option value="5CD8316FWD (7)">5CD8316FWD (7)</option>
-                <option value="5CD8316FW6 (8)">5CD8316FW6 (8)</option>
-                <option value="C02W24IJHV29 (9)">C02W24IJHV29 (9)</option>
-            </select>
+            <div class="siri-row">
+                <select id="no_siri_pendaftaran">
+                    <option value="">-- PILIH LAPTOP --</option>
+                    <option value="5CD4273NBP (1)">5CD4273NBP (1)</option>
+                    <option value="5CD4273NBM (2)">5CD4273NBM (2)</option>
+                    <option value="5CD4273NBB (3)">5CD4273NBB (3)</option>
+                    <option value="5CD3208IZT (4)">5CD3208IZT (4)</option>
+                    <option value="5CD3208201 (5)">5CD3208201 (5)</option>
+                    <option value="5CD8316FWF (6)">5CD8316FWF (6)</option>
+                    <option value="5CD8316FWD (7)">5CD8316FWD (7)</option>
+                    <option value="5CD8316FW6 (8)">5CD8316FW6 (8)</option>
+                    <option value="C02W24IJHV29 (9)">C02W24IJHV29 (9)</option>
+                </select>
+                <button type="button" class="btn-add-siri" onclick="tambahSiriLaptop()">+ Tambah</button>
+            </div>
+            <div id="senaraiSiriDipilih" class="siri-tags"></div>
         </div>
         <div class="field">
             <label for="status">STATUS PERMOHONAN</label>
@@ -231,6 +284,7 @@
 <script>
 const session = requireAdminOrRedirect();
 const id = new URLSearchParams(location.search).get("id");
+let siriDipilih = [];
 
 function paksaHurufBesar(el) {
     if (!el) return;
@@ -264,6 +318,47 @@ function setSelectValue(selectId, val) {
     extra.textContent = clean.toUpperCase();
     el.appendChild(extra);
     el.value = extra.value;
+}
+
+function renderSiriDipilih() {
+    const box = document.getElementById("senaraiSiriDipilih");
+    if (!box) return;
+    if (!siriDipilih.length) {
+        box.innerHTML = "";
+        return;
+    }
+    box.innerHTML = siriDipilih.map((item, idx) => `
+        <span class="siri-tag">
+            ${escapeHtml(item)}
+            <button type="button" aria-label="Buang" onclick="buangSiriLaptop(${idx})">&times;</button>
+        </span>
+    `).join("");
+}
+
+function tambahSiriLaptop() {
+    const sel = document.getElementById("no_siri_pendaftaran");
+    const val = String(sel.value || "").trim().toUpperCase();
+    if (!val) return;
+    if (!siriDipilih.includes(val)) {
+        siriDipilih.push(val);
+        renderSiriDipilih();
+    }
+    sel.value = "";
+}
+
+function buangSiriLaptop(idx) {
+    siriDipilih.splice(idx, 1);
+    renderSiriDipilih();
+}
+
+function setSiriAwal(val) {
+    const parts = String(val || "")
+        .split(/[,;\n]+/)
+        .map(s => s.trim().toUpperCase())
+        .filter(Boolean);
+    siriDipilih = [...new Set(parts)];
+    renderSiriDipilih();
+    document.getElementById("no_siri_pendaftaran").value = "";
 }
 
 function formatPeralatanBaris(val) {
@@ -315,7 +410,7 @@ async function loadDetail() {
         setSelectValue("status_penghantaran", r.status_penghantaran || "BELUM DIHANTAR");
         setSelectValue("siapa_penerima", r.siapa_penerima || "");
         document.getElementById("siapa_pemulang").value = String(r.siapa_pemulang || "").toUpperCase();
-        setSelectValue("no_siri_pendaftaran", r.no_siri_pendaftaran || "");
+        setSiriAwal(r.no_siri_pendaftaran || "");
         document.getElementById("catatan_admin").value = String(r.catatan_admin || "").toUpperCase();
     } catch (err) {
         document.getElementById("infoBox").textContent = "Ralat sambungan: " + err.message;
@@ -334,6 +429,12 @@ document.getElementById("formKemaskini").addEventListener("submit", async (e) =>
     btn.disabled = true;
     btn.textContent = "MENYIMPAN...";
 
+    const siriSemasaSelect = document.getElementById("no_siri_pendaftaran").value.trim().toUpperCase();
+    const senaraiAkhir = siriSemasaSelect && !siriDipilih.includes(siriSemasaSelect)
+        ? [...siriDipilih, siriSemasaSelect]
+        : [...siriDipilih];
+    const noSiriGabung = senaraiAkhir.join(", ");
+
     try {
         const res = await apiPost({
             action: "update",
@@ -345,7 +446,7 @@ document.getElementById("formKemaskini").addEventListener("submit", async (e) =>
             status_penghantaran: document.getElementById("status_penghantaran").value.trim().toUpperCase(),
             siapa_penerima: document.getElementById("siapa_penerima").value.trim().toUpperCase(),
             siapa_pemulang: document.getElementById("siapa_pemulang").value.trim().toUpperCase(),
-            no_siri_pendaftaran: document.getElementById("no_siri_pendaftaran").value.trim().toUpperCase(),
+            no_siri_pendaftaran: noSiriGabung,
             catatan_admin: document.getElementById("catatan_admin").value.trim().toUpperCase()
         });
         if (!res.ok) {
