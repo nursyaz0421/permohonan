@@ -1,6 +1,5 @@
-// Tukar URL ini kepada URL Web App Google Apps Script anda selepas Deploy
 window.APP_CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbzG0BTkra2cvTIBQ6ykrX5yeWNE9KqEYg9U9FC6lMrVTI8gec6hXVIgV1UEf-ECaCKqjw/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbwH-aZT4yXTtgrwadk7dNQk1CG__bC-hownZdk0gyal6T-DtYq1kEqQE7K2ez5Z-UeK/exec",
   SYSTEM_NAME: "Sistem Permohonan Pergerakan / Pinjaman Aset Alih ICT",
   SESSION_TIMEOUT_MS: 30 * 60 * 1000
 };
@@ -76,10 +75,22 @@ function requireAdminOrRedirect() {
 
 function formatTarikhMY(val) {
   if (!val) return "-";
-  const str = String(val).slice(0, 10);
-  const m = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-  if (m) return `${m[3]}-${m[2]}-${m[1]}`;
-  return str;
+
+  if (val instanceof Date && !isNaN(val.getTime())) {
+    const y = val.getFullYear();
+    const m = String(val.getMonth() + 1).padStart(2, "0");
+    const d = String(val.getDate()).padStart(2, "0");
+    return `${d}-${m}-${y}`;
+  }
+
+  const raw = String(val).trim();
+  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) return `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}`;
+
+  const dmyMatch = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (dmyMatch) return `${dmyMatch[1]}-${dmyMatch[2]}-${dmyMatch[3]}`;
+
+  return raw;
 }
 
 function escapeHtml(str) {
