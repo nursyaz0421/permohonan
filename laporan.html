@@ -519,12 +519,12 @@
                 }
 
                 const semua = res.data || [];
-                const rekod = bulanDipilih
-                    ? semua.filter(r => {
-                        const src = String(r.tarikh_hantar || r.tarikh_dipinjam || r.created_at || "").trim();
-                        return src.slice(0, 7) === bulanDipilih;
-                    })
-                    : semua;
+                const rekod = semua.filter(r => {
+                    const tarikhHantar = String(r.tarikh_hantar || "").trim();
+                    if (!tarikhHantar) return false;
+                    if (!bulanDipilih) return true;
+                    return tarikhHantar.slice(0, 7) === bulanDipilih;
+                });
 
                 const kiraUnit = {};
                 SENARAI_UNIT_RASMI.forEach(u => { kiraUnit[u] = 0; });
