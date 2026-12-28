@@ -380,7 +380,13 @@ function logoutAdmin() {
 }
 
 function ekstrakTahunBulan(r) {
-    const src = String(r.tarikh_dipinjam || r.created_at || "").trim();
+    const src = String(
+        r.tarikh_dijangka_pulang ||
+        r.tarikh_hantar ||
+        r.tarikh_dipinjam ||
+        r.created_at ||
+        ""
+    ).trim();
     const isoMatch = src.match(/^(\d{4})-(\d{2})/);
     if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}`;
 
