@@ -1,5 +1,5 @@
 window.APP_CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyyTlj_v8fVbxxNPiI3zyXokWKDV0_uQzs2pyGmK5n2md9u03OkrkzQugxbZQATOGKX8A/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxYKfytnb35e194WKQrXpz3_YquKZmOrOCDF9048zE9nchSC7ZtR21-SBMoBo2pG_U3-w/exec",
   SYSTEM_NAME: "Sistem Permohonan Pergerakan / Pinjaman Aset Alih ICT",
   SESSION_TIMEOUT_MS: 30 * 60 * 1000
 };
@@ -93,18 +93,25 @@ function formatTarikhMY(val) {
   if (!val) return "-";
 
   if (val instanceof Date && !isNaN(val.getTime())) {
-    const y = val.getFullYear();
-    const m = String(val.getMonth() + 1).padStart(2, "0");
     const d = String(val.getDate()).padStart(2, "0");
-    return `${d}-${m}-${y}`;
+    const m = String(val.getMonth() + 1).padStart(2, "0");
+    return `${d}-${m}-${val.getFullYear()}`;
   }
 
   const raw = String(val).trim();
-  const isoMatch = raw.match(/^(\d{4})-(\d{2})-(\d{2})/);
-  if (isoMatch) return `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}`;
+  const isoMatch = raw.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+  if (isoMatch) {
+    const d = String(Number(isoMatch[3])).padStart(2, "0");
+    const m = String(Number(isoMatch[2])).padStart(2, "0");
+    return `${d}-${m}-${isoMatch[1]}`;
+  }
 
-  const dmyMatch = raw.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
-  if (dmyMatch) return `${dmyMatch[1]}-${dmyMatch[2]}-${dmyMatch[3]}`;
+  const dmyMatch = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+  if (dmyMatch) {
+    const d = String(Number(dmyMatch[1])).padStart(2, "0");
+    const m = String(Number(dmyMatch[2])).padStart(2, "0");
+    return `${d}-${m}-${dmyMatch[3]}`;
+  }
 
   return raw;
 }
