@@ -303,6 +303,7 @@
                     <th rowspan="2" class="col-kuantiti">KUANTITI</th>
                     <th rowspan="2">TEMPAT DIGUNAKAN</th>
                     <th colspan="2">TARIKH</th>
+                    <th rowspan="2" class="col-tujuan">TUJUAN</th>
                     <th rowspan="2" class="col-catatan">CATATAN</th>
                     <th rowspan="2" class="nowrap">STATUS KELULUSAN</th>
                     <th rowspan="2" class="col-siri">NO. SIRI PENDAFTARAN (LAPTOP)</th>
@@ -312,7 +313,6 @@
                     <th rowspan="2" class="nowrap">STATUS PENGHANTARAN</th>
                     <th rowspan="2" class="col-penghantar">MAKLUMAT PENGHANTAR</th>
                     <th rowspan="2" class="col-penerima">MAKLUMAT PENERIMA</th>
-                    <th rowspan="2" class="col-tujuan">TUJUAN</th>
                     <th rowspan="2" class="col-catatan">CATATAN ADMIN</th>
                     <th rowspan="2" class="col-pdf">LAMPIRAN PDF</th>
                     <th rowspan="2" class="nowrap">TINDAKAN</th>
@@ -351,23 +351,31 @@ function formatTarikhDMY(val) {
     if (!val) return "-";
 
     if (val instanceof Date && !isNaN(val.getTime())) {
-        return `${val.getDate()}-${val.getMonth() + 1}-${val.getFullYear()}`;
+        const d = String(val.getDate()).padStart(2, "0");
+        const m = String(val.getMonth() + 1).padStart(2, "0");
+        return `${d}-${m}-${val.getFullYear()}`;
     }
 
     const raw = String(val).trim();
-    const isoMatch = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    const isoMatch = raw.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
     if (isoMatch) {
-        return `${Number(isoMatch[3])}-${Number(isoMatch[2])}-${isoMatch[1]}`;
+        const d = String(Number(isoMatch[3])).padStart(2, "0");
+        const m = String(Number(isoMatch[2])).padStart(2, "0");
+        return `${d}-${m}-${isoMatch[1]}`;
     }
 
     const dmyMatch = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
     if (dmyMatch) {
-        return `${Number(dmyMatch[1])}-${Number(dmyMatch[2])}-${dmyMatch[3]}`;
+        const d = String(Number(dmyMatch[1])).padStart(2, "0");
+        const m = String(Number(dmyMatch[2])).padStart(2, "0");
+        return `${d}-${m}-${dmyMatch[3]}`;
     }
 
     const d = new Date(raw);
     if (!isNaN(d.getTime())) {
-        return `${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
+        const day = String(d.getDate()).padStart(2, "0");
+        const mon = String(d.getMonth() + 1).padStart(2, "0");
+        return `${day}-${mon}-${d.getFullYear()}`;
     }
 
     return raw;
@@ -415,8 +423,13 @@ function ekstrakTahunBulan(r) {
         r.created_at ||
         ""
     ).trim();
-    const isoMatch = src.match(/^(\d{4})-(\d{2})/);
-    if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}`;
+    if (!src) return "";
+
+    const isoMatch = src.match(/^(\d{4})[/-](\d{1,2})/);
+    if (isoMatch) return `${isoMatch[1]}-${String(Number(isoMatch[2])).padStart(2, "0")}`;
+
+    const dmyMatch = src.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (dmyMatch) return `${dmyMatch[3]}-${String(Number(dmyMatch[2])).padStart(2, "0")}`;
 
     const d = new Date(src);
     if (!isNaN(d.getTime())) {
@@ -482,6 +495,7 @@ function renderJadualAdmin(rows) {
             <td>${escapeHtml(toUpperSafe(r.tempat_digunakan))}</td>
             <td class="nowrap">${formatTarikhDMY(r.tarikh_dipinjam)}</td>
             <td class="nowrap">${formatTarikhDMY(r.tarikh_dijangka_pulang)}</td>
+            <td class="col-tujuan">${escapeHtml(toUpperSafe(r.tujuan))}</td>
             <td class="col-catatan">${escapeHtml(toUpperSafe(r.catatan))}</td>
             <td class="nowrap">${escapeHtml(toUpperSafe(r.status || "BAHARU"))}</td>
             <td class="col-siri">${escapeHtml(toUpperSafe(r.no_siri_pendaftaran))}</td>
@@ -492,7 +506,6 @@ function renderJadualAdmin(rows) {
             <td class="nowrap">${escapeHtml(toUpperSafe(r.status_penghantaran || "BELUM DIHANTAR"))}</td>
             <td class="col-penghantar">${escapeHtml(toUpperSafe(r.siapa_pemulang))}</td>
             <td class="col-penerima">${escapeHtml(toUpperSafe(r.siapa_penerima))}</td>
-            <td class="col-tujuan">${escapeHtml(toUpperSafe(r.tujuan))}</td>
             <td class="col-catatan">${escapeHtml(toUpperSafe(r.catatan_admin))}</td>
             <td class="col-pdf">${r.lampiran_pdf ? `<a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener">Lihat PDF</a>` : "-"}</td>
             <td class="nowrap"><a class="btn" href="kemaskini.html?id=${encodeURIComponent(r.id)}">Kemaskini</a></td>
