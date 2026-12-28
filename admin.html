@@ -207,12 +207,6 @@
             font-size: 11px;
             text-align: center;
         }
-        tfoot td {
-            background: #f3f4f6;
-            font-weight: 800;
-            color: #111;
-            border-top: 2px solid #9ca3af;
-        }
         .nowrap { white-space: nowrap; }
         .col-bil { text-align: center; white-space: nowrap; }
         .col-pemohon { min-width: 150px; }
@@ -335,13 +329,6 @@
             <tbody id="tbodyRekod">
                 <tr><td colspan="23" style="text-align:center;">Memuatkan data dari Google Sheets...</td></tr>
             </tbody>
-            <tfoot>
-                <tr>
-                    <td colspan="5" style="text-align:right;">JUMLAH KUANTITI:</td>
-                    <td id="footerKuantiti" class="col-kuantiti">0</td>
-                    <td colspan="17" id="footerBilangan" style="text-align:right;">JUMLAH REKOD: 0</td>
-                </tr>
-            </tfoot>
         </table>
     </div>
 </div>
@@ -461,26 +448,6 @@ function labelBulanTahun(ym) {
     return `${NAMA_BULAN_MY[m]} ${y}`;
 }
 
-function kiraKuantitiRow(r) {
-    const q = Number(r.kuantiti);
-    if (!Number.isNaN(q) && q > 0) return q;
-    const matches = [...String(r.peralatan || "").matchAll(/\((\d+)\)/g)];
-    return matches.reduce((sum, m) => sum + Number(m[1] || 0), 0);
-}
-
-function updateFooterSummary(rows, bulanDipilih = "") {
-    const totalQty = rows.reduce((sum, r) => sum + kiraKuantitiRow(r), 0);
-    const footerQty = document.getElementById("footerKuantiti");
-    const footerBil = document.getElementById("footerBilangan");
-
-    if (footerQty) footerQty.textContent = String(totalQty);
-    if (footerBil) {
-        footerBil.textContent = bulanDipilih
-            ? `JUMLAH REKOD (${labelBulanTahun(bulanDipilih)}): ${rows.length}`
-            : `JUMLAH REKOD (SEMUA BULAN): ${rows.length}`;
-    }
-}
-
 function populateFilterBulan(rows) {
     const select = document.getElementById("filterBulan");
     if (!select) return;
@@ -514,8 +481,6 @@ function renderJadualAdmin(rows) {
             ? `Memaparkan ${rows.length} rekod (${labelBulanTahun(bulanDipilih)})`
             : `Memaparkan ${rows.length} rekod (Semua Bulan)`;
     }
-
-    updateFooterSummary(rows, bulanDipilih);
 
     if (!rows.length) {
         tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;">Tiada permohonan untuk bulan yang dipilih.</td></tr>`;
@@ -575,21 +540,18 @@ async function loadRekod() {
     try {
         const res = await apiGet({ action: "list", token: session.token });
         if (!res.ok) {
-            updateFooterSummary([], "");
             tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
             return;
         }
         rowsCache = res.data || [];
         if (!rowsCache.length) {
             document.getElementById("infoRekod").textContent = "Memaparkan 0 rekod";
-            updateFooterSummary([], "");
             tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
             return;
         }
         populateFilterBulan(rowsCache);
         applyFilterBulan();
     } catch (err) {
-        updateFooterSummary([], "");
         tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;">Ralat sambungan: ${escapeHtml(err.message)}</td></tr>`;
     }
 }
