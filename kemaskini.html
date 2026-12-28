@@ -264,15 +264,16 @@
             </select>
         </div>
         <div class="field">
-            <label for="tarikh_hantar">TARIKH DIHANTAR</label>
-            <input type="date" id="tarikh_hantar">
-        </div>
-        <div class="field">
             <label for="status_penghantaran">STATUS PENGHANTARAN</label>
             <select id="status_penghantaran">
                 <option value="BELUM DIHANTAR">BELUM DIHANTAR</option>
+                <option value="SUDAH DIHANTAR">SUDAH DIHANTAR</option>
                 <option value="DIPULANGKAN">DIPULANGKAN</option>
             </select>
+        </div>
+        <div class="field">
+            <label for="tarikh_hantar">TARIKH DITERIMA</label>
+            <input type="date" id="tarikh_hantar">
         </div>
         <div class="field">
             <label for="siapa_penerima">DITERIMA OLEH:</label>
@@ -314,6 +315,20 @@ function toDateInputValue_(val) {
         return `${dmyMatch[3]}-${String(Number(dmyMatch[2])).padStart(2, "0")}-${String(Number(dmyMatch[1])).padStart(2, "0")}`;
     }
     return "";
+}
+
+function formatDmyDisplay_(val) {
+    const raw = String(val || "").trim();
+    if (!raw) return "-";
+    if (typeof formatTarikhMY === "function") {
+        const formatted = formatTarikhMY(raw);
+        if (formatted) return escapeHtml(formatted);
+    }
+    const dmyMatch = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (dmyMatch) {
+        return escapeHtml(`${String(Number(dmyMatch[1])).padStart(2, "0")}-${String(Number(dmyMatch[2])).padStart(2, "0")}-${dmyMatch[3]}`);
+    }
+    return escapeHtml(raw);
 }
 
 function paksaHurufBesar(el) {
@@ -421,7 +436,7 @@ async function loadDetail() {
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">Tarikh Pinjam:</span>
-                    <span class="summary-value">${formatTarikhMY(r.tarikh_dipinjam)}</span>
+                    <span class="summary-value">${formatDmyDisplay_(r.tarikh_dipinjam)}</span>
                 </div>
                 <div class="summary-item">
                     <span class="summary-label">Peralatan:</span>
@@ -467,7 +482,9 @@ document.getElementById("formKemaskini").addEventListener("submit", async (e) =>
     const noSiriGabung = senaraiAkhir.join(", ");
 
     const rawTarikhHantar = document.getElementById("tarikh_hantar").value;
-    const tarikhHantarDmy = rawTarikhHantar ? formatTarikhMY(rawTarikhHantar) : "";
+    const tarikhHantarDmy = rawTarikhHantar
+        ? (typeof formatTarikhMY === "function" ? formatTarikhMY(rawTarikhHantar) : toDateInputValue_(rawTarikhHantar).split("-").reverse().join("-"))
+        : "";
 
     try {
         const res = await apiPost({
