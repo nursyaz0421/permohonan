@@ -250,7 +250,14 @@
         </div>
         <div class="field">
             <label for="nama_pengeluar">NAMA PENGELUAR:</label>
-            <input type="text" id="nama_pengeluar" class="auto-upper" placeholder="CTH: NAMA STAF / PEGAWAI PENGELUAR">
+            <select id="nama_pengeluar">
+                <option value="">-- PILIH PENGELUAR --</option>
+                <option value="PUAN ARLINA BINTI MOHD AMIN">PUAN ARLINA BINTI MOHD AMIN</option>
+                <option value="PUAN NOR HANIMI BINTI TUMIRAN">PUAN NOR HANIMI BINTI TUMIRAN</option>
+                <option value="PUAN NORAIN BINTI MOHAMAD SHARIF">PUAN NORAIN BINTI MOHAMAD SHARIF</option>
+                <option value="PUAN SHAZLIN BINTI AHMAD">PUAN SHAZLIN BINTI AHMAD</option>
+                <option value="BUDAK PRAKTIKAL">BUDAK PRAKTIKAL</option>
+            </select>
         </div>
         <div class="field">
             <label for="tarikh_hantar">TARIKH DIHANTAR</label>
@@ -411,7 +418,7 @@ async function loadDetail() {
         `;
         setSelectValue("status", r.status || "BAHARU");
         setSelectValue("diluluskan_oleh", r.diluluskan_oleh || "");
-        document.getElementById("nama_pengeluar").value = String(r.nama_pengeluar || "").toUpperCase();
+        setSelectValue("nama_pengeluar", r.nama_pengeluar || "");
         document.getElementById("tarikh_hantar").value = String(r.tarikh_hantar || "").slice(0, 10);
         setSelectValue("status_penghantaran", r.status_penghantaran || "BELUM DIHANTAR");
         setSelectValue("siapa_penerima", r.siapa_penerima || "");
