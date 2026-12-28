@@ -347,6 +347,32 @@ function toUpperSafe(val) {
     return s ? s.toUpperCase() : "-";
 }
 
+function formatTarikhDMY(val) {
+    if (!val) return "-";
+
+    if (val instanceof Date && !isNaN(val.getTime())) {
+        return `${val.getDate()}-${val.getMonth() + 1}-${val.getFullYear()}`;
+    }
+
+    const raw = String(val).trim();
+    const isoMatch = raw.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+    if (isoMatch) {
+        return `${Number(isoMatch[3])}-${Number(isoMatch[2])}-${isoMatch[1]}`;
+    }
+
+    const dmyMatch = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (dmyMatch) {
+        return `${Number(dmyMatch[1])}-${Number(dmyMatch[2])}-${dmyMatch[3]}`;
+    }
+
+    const d = new Date(raw);
+    if (!isNaN(d.getTime())) {
+        return `${d.getDate()}-${d.getMonth() + 1}-${d.getFullYear()}`;
+    }
+
+    return raw;
+}
+
 function pasangMenuAdminMudahAlih() {
     const nav = document.getElementById("adminNavLinks");
     const btn = document.getElementById("hamburgerBtn");
@@ -454,15 +480,15 @@ function renderJadualAdmin(rows) {
             <td class="col-aset">${escapeHtml(toUpperSafe(r.peralatan))}</td>
             <td class="col-kuantiti">${escapeHtml(r.kuantiti || "-")}</td>
             <td>${escapeHtml(toUpperSafe(r.tempat_digunakan))}</td>
-            <td class="nowrap">${formatTarikhMY(r.tarikh_dipinjam)}</td>
-            <td class="nowrap">${formatTarikhMY(r.tarikh_dijangka_pulang)}</td>
+            <td class="nowrap">${formatTarikhDMY(r.tarikh_dipinjam)}</td>
+            <td class="nowrap">${formatTarikhDMY(r.tarikh_dijangka_pulang)}</td>
             <td class="col-catatan">${escapeHtml(toUpperSafe(r.catatan))}</td>
             <td class="nowrap">${escapeHtml(toUpperSafe(r.status || "BAHARU"))}</td>
             <td class="col-siri">${escapeHtml(toUpperSafe(r.no_siri_pendaftaran))}</td>
             <td class="col-pelulus">${escapeHtml(toUpperSafe(r.diluluskan_oleh))}</td>
             <td class="col-pengeluar">${escapeHtml(toUpperSafe(r.nama_pengeluar))}</td>
-            <td class="nowrap">${formatTarikhMY(r.tarikh_dikeluarkan || r.tarikh_dipinjam)}</td>
-            <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
+            <td class="nowrap">${formatTarikhDMY(r.tarikh_dikeluarkan || r.tarikh_dipinjam)}</td>
+            <td class="nowrap">${formatTarikhDMY(r.tarikh_hantar)}</td>
             <td class="nowrap">${escapeHtml(toUpperSafe(r.status_penghantaran || "BELUM DIHANTAR"))}</td>
             <td class="col-penghantar">${escapeHtml(toUpperSafe(r.siapa_pemulang))}</td>
             <td class="col-penerima">${escapeHtml(toUpperSafe(r.siapa_penerima))}</td>
