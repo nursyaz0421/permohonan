@@ -249,6 +249,10 @@
             </select>
         </div>
         <div class="field">
+            <label for="nama_pengeluar">NAMA PENGELUAR:</label>
+            <input type="text" id="nama_pengeluar" class="auto-upper" placeholder="CTH: NAMA STAF / PEGAWAI PENGELUAR">
+        </div>
+        <div class="field">
             <label for="tarikh_hantar">TARIKH DIHANTAR</label>
             <input type="date" id="tarikh_hantar">
         </div>
@@ -407,6 +411,7 @@ async function loadDetail() {
         `;
         setSelectValue("status", r.status || "BAHARU");
         setSelectValue("diluluskan_oleh", r.diluluskan_oleh || "");
+        document.getElementById("nama_pengeluar").value = String(r.nama_pengeluar || "").toUpperCase();
         document.getElementById("tarikh_hantar").value = String(r.tarikh_hantar || "").slice(0, 10);
         setSelectValue("status_penghantaran", r.status_penghantaran || "BELUM DIHANTAR");
         setSelectValue("siapa_penerima", r.siapa_penerima || "");
@@ -443,6 +448,7 @@ document.getElementById("formKemaskini").addEventListener("submit", async (e) =>
             id: Number(id),
             status: document.getElementById("status").value.trim().toUpperCase(),
             diluluskan_oleh: document.getElementById("diluluskan_oleh").value.trim().toUpperCase(),
+            nama_pengeluar: document.getElementById("nama_pengeluar").value.trim().toUpperCase(),
             tarikh_hantar: document.getElementById("tarikh_hantar").value,
             status_penghantaran: document.getElementById("status_penghantaran").value.trim().toUpperCase(),
             siapa_penerima: document.getElementById("siapa_penerima").value.trim().toUpperCase(),
