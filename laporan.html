@@ -377,11 +377,46 @@
             return `${BULAN_MAP[m[2]] || m[2]} ${m[1]}`;
         }
 
+        function parseTahunBulan_(val) {
+            const raw = String(val || "").trim();
+            if (!raw) return "";
+
+            const iso = raw.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+            if (iso) {
+                return `${iso[1]}-${String(Number(iso[2])).padStart(2, "0")}`;
+            }
+
+            const dmy = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+            if (dmy) {
+                return `${dmy[3]}-${String(Number(dmy[2])).padStart(2, "0")}`;
+            }
+
+            const dt = new Date(raw);
+            if (!isNaN(dt.getTime())) {
+                return `${dt.getFullYear()}-${String(dt.getMonth() + 1).padStart(2, "0")}`;
+            }
+            return "";
+        }
+
         function formatTarikhLaporan(val) {
-            if (!val) return "-";
-            const str = String(val).slice(0, 10);
-            const m = str.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-            return m ? `${m[3]}.${m[2]}.${m[1]}` : str;
+            const raw = String(val || "").trim();
+            if (!raw) return "-";
+
+            const iso = raw.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+            if (iso) {
+                const d = String(Number(iso[3])).padStart(2, "0");
+                const m = String(Number(iso[2])).padStart(2, "0");
+                return `${d}.${m}.${iso[1]}`;
+            }
+
+            const dmy = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+            if (dmy) {
+                const d = String(Number(dmy[1])).padStart(2, "0");
+                const m = String(Number(dmy[2])).padStart(2, "0");
+                return `${d}.${m}.${dmy[3]}`;
+            }
+
+            return raw;
         }
 
         function formatPeralatanLaporan(val) {
@@ -514,16 +549,19 @@
 
             try {
                 const res = await apiGet({ action: "list", token: session.token });
-                if (!res.ok) {
-                    throw new Error(res.message || "Gagal memuatkan data laporan.");
+                if (!res || !res.ok) {
+                    throw new Error((res && res.message) || "Gagal memuatkan data laporan.");
                 }
 
-                const semua = res.data || [];
+                const semua = Array.isArray(res.data) ? res.data : [];
                 const rekod = semua.filter(r => {
-                    const tarikhHantar = String(r.tarikh_hantar || "").trim();
-                    if (!tarikhHantar) return false;
                     if (!bulanDipilih) return true;
-                    return tarikhHantar.slice(0, 7) === bulanDipilih;
+                    const ym =
+                        parseTahunBulan_(r.tarikh_hantar) ||
+                        parseTahunBulan_(r.tarikh_dijangka_pulang) ||
+                        parseTahunBulan_(r.tarikh_dipinjam) ||
+                        parseTahunBulan_(r.created_at);
+                    return ym === bulanDipilih;
                 });
 
                 const kiraUnit = {};
