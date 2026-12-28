@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Log Masuk Admin</title>
     <style>
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         html, body {
             margin: 0;
             padding: 0;
@@ -119,10 +119,14 @@
             cursor: pointer;
             transition: transform 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
         }
-        button:hover {
+        button:hover:not(:disabled) {
             background: #7ec266;
             transform: translateY(-1px);
             box-shadow: 0 8px 18px rgba(0, 0, 0, 0.22);
+        }
+        button:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
         }
         .msg {
             background: rgba(255, 229, 229, 0.95);
@@ -163,7 +167,7 @@
         </div>
     </div>
 
-    <script src="config.js"></script>
+    <script src="config.js?v=20261228"></script>
     <script>
         (function () {
             const img = document.getElementById("bgImg");
@@ -200,7 +204,11 @@
             const msg = document.getElementById("msg");
             msg.style.display = "none";
             btn.disabled = true;
+            btn.textContent = "MENYEMAK...";
             try {
+                if (typeof apiPost !== "function") {
+                    throw new Error("Fail config.js gagal dimuatkan (apiPost tidak ditemui).");
+                }
                 const res = await apiPost({
                     action: "login",
                     id_staf: idStafInput.value.trim().toUpperCase(),
@@ -218,6 +226,7 @@
                 msg.style.display = "block";
             } finally {
                 btn.disabled = false;
+                btn.textContent = "LOG MASUK";
             }
         });
     </script>
