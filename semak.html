@@ -246,6 +246,9 @@
         .field-input, .field-select, .field-textarea {
             width: 100%; padding: 9px 12px; border-radius: 8px; border: 1px solid #777; background: #EFEFEF; font-size: 13.5px;
         }
+        input[type="date"].field-input {
+            cursor: pointer;
+        }
         .auto-upper { text-transform: uppercase; }
         .auto-upper::placeholder { text-transform: none; }
         .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
@@ -387,14 +390,14 @@
                     <select id="m_unit" class="field-select" required>
                         <option value="">-- Pilih Unit --</option>
                         <option>PEMBANGUNAN</option>
-                        <option>PENTADBIRAN DAN KEWANGAN</option>
+                        <option>PENTADBIRAN & KEWANGAN</option>
                         <option>PEMBANGUNAN TANAH</option>
                         <option>PELUPUSAN TANAH</option>
                         <option>PENDAFTARAN</option>
                         <option>PELAN</option>
                         <option>TEKNOLOGI MAKLUMAT</option>
                         <option>PENGUATKUASAAN</option>
-                        <option>MAJLIS DAN KERAIAN</option>
+                        <option>MAJLIS & KERAIAN</option>
                         <option>PERUNDANGAN</option>
                         <option>HASIL</option>
                         <option>INTEGRITI</option>
@@ -460,6 +463,56 @@ const PILIHAN_ALAT = [
 
 let hasilCarian = [];
 let rekodDipilih = null;
+
+function toDateInputValue_(val) {
+    const raw = String(val || "").trim();
+    if (!raw) return "";
+    const isoMatch = raw.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+    if (isoMatch) {
+        return `${isoMatch[1]}-${String(Number(isoMatch[2])).padStart(2, "0")}-${String(Number(isoMatch[3])).padStart(2, "0")}`;
+    }
+    const dmyMatch = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (dmyMatch) {
+        return `${dmyMatch[3]}-${String(Number(dmyMatch[2])).padStart(2, "0")}-${String(Number(dmyMatch[1])).padStart(2, "0")}`;
+    }
+    return "";
+}
+
+function toDmyValue_(val) {
+    const raw = String(val || "").trim();
+    if (!raw) return "";
+    if (typeof formatTarikhMY === "function") {
+        const formatted = formatTarikhMY(raw);
+        if (formatted) return formatted;
+    }
+    const iso = toDateInputValue_(raw);
+    if (iso) {
+        const [y, m, d] = iso.split("-");
+        return `${d}-${m}-${y}`;
+    }
+    return raw;
+}
+
+function aktifkanKalendarAuto_(root = document) {
+    root.querySelectorAll('input[type="date"]').forEach((input) => {
+        if (input.dataset.pickerBound === "1") return;
+        input.dataset.pickerBound = "1";
+
+        const bukaKalendar = () => {
+            if (input.disabled || input.readOnly) return;
+            if (typeof input.showPicker === "function") {
+                try {
+                    input.showPicker();
+                } catch (_) {
+                    // Abaikan jika pelayar menyekat showPicker
+                }
+            }
+        };
+
+        input.addEventListener("pointerdown", bukaKalendar);
+        input.addEventListener("focus", bukaKalendar);
+    });
+}
 
 function pasangMenuMudahAlih() {
     const nav = document.getElementById("navLinks");
@@ -660,8 +713,8 @@ function bukaModalEdit(idx) {
     document.getElementById("m_unit").value = r.unit || "";
     document.getElementById("m_jawatan").value = r.jawatan || "";
     document.getElementById("m_tempat").value = r.tempat_digunakan || "";
-    document.getElementById("m_pinjam").value = String(r.tarikh_dipinjam || "").slice(0, 10);
-    document.getElementById("m_pulang").value = String(r.tarikh_dijangka_pulang || "").slice(0, 10);
+    document.getElementById("m_pinjam").value = toDateInputValue_(r.tarikh_dipinjam);
+    document.getElementById("m_pulang").value = toDateInputValue_(r.tarikh_dijangka_pulang);
     document.getElementById("m_tujuan").value = r.tujuan || "";
     document.getElementById("m_catatan").value = r.catatan || "";
 
@@ -675,7 +728,9 @@ function bukaModalEdit(idx) {
     container.innerHTML = "";
     parsePeralatan(r.peralatan).forEach(item => addModalAlatRow(item.alat, item.qty));
 
-    document.getElementById("editModal").style.display = "block";
+    const modal = document.getElementById("editModal");
+    modal.style.display = "block";
+    aktifkanKalendarAuto_(modal);
 }
 
 function tutupModalEdit() {
@@ -775,6 +830,9 @@ document.getElementById("editModalForm").addEventListener("submit", async (e) =>
             lampiranNama = pdfFile.name;
         }
 
+        const pinjamDmy = toDmyValue_(pinjam);
+        const pulangDmy = toDmyValue_(pulang);
+
         const asal = rekodDipilih.data;
         const dikemasKini = {
             ...asal,
@@ -784,8 +842,8 @@ document.getElementById("editModalForm").addEventListener("submit", async (e) =>
             tempat_digunakan: document.getElementById("m_tempat").value.trim().toUpperCase(),
             peralatan: labels.join(", "),
             kuantiti: totalQty,
-            tarikh_dipinjam: pinjam,
-            tarikh_dijangka_pulang: pulang,
+            tarikh_dipinjam: pinjamDmy,
+            tarikh_dijangka_pulang: pulangDmy,
             tujuan: document.getElementById("m_tujuan").value.trim().toUpperCase(),
             catatan: document.getElementById("m_catatan").value.trim().toUpperCase()
         };
@@ -848,6 +906,7 @@ document.getElementById("searchForm").addEventListener("submit", (e) => {
 
 document.addEventListener("DOMContentLoaded", () => {
     pasangMenuMudahAlih();
+    aktifkanKalendarAuto_();
     const params = new URLSearchParams(window.location.search);
     const qParam = (params.get("q") || "").trim().toUpperCase();
     if (qParam) {
