@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Kemaskini Permohonan</title>
     <style>
-        * { box-sizing: border-box; }
+        *, *::before, *::after { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 18px 14px 40px;
@@ -198,6 +198,10 @@
             font-weight: 800;
             cursor: pointer;
         }
+        .btn:disabled {
+            opacity: 0.7;
+            cursor: not-allowed;
+        }
         @media (max-width: 600px) {
             .wrap { padding: 18px 14px; }
         }
@@ -292,11 +296,25 @@
         <button type="submit" id="btnSimpan" class="btn">SIMPAN PERUBAHAN</button>
     </form>
 </div>
-<script src="config.js"></script>
+<script src="config.js?v=20261228"></script>
 <script>
 const session = requireAdminOrRedirect();
 const id = new URLSearchParams(location.search).get("id");
 let siriDipilih = [];
+
+function toDateInputValue_(val) {
+    const raw = String(val || "").trim();
+    if (!raw) return "";
+    const isoMatch = raw.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+    if (isoMatch) {
+        return `${isoMatch[1]}-${String(Number(isoMatch[2])).padStart(2, "0")}-${String(Number(isoMatch[3])).padStart(2, "0")}`;
+    }
+    const dmyMatch = raw.match(/^(\d{1,2})[/-](\d{1,2})[/-](\d{4})$/);
+    if (dmyMatch) {
+        return `${dmyMatch[3]}-${String(Number(dmyMatch[2])).padStart(2, "0")}-${String(Number(dmyMatch[1])).padStart(2, "0")}`;
+    }
+    return "";
+}
 
 function paksaHurufBesar(el) {
     if (!el) return;
@@ -419,7 +437,7 @@ async function loadDetail() {
         setSelectValue("status", r.status || "BAHARU");
         setSelectValue("diluluskan_oleh", r.diluluskan_oleh || "");
         setSelectValue("nama_pengeluar", r.nama_pengeluar || "");
-        document.getElementById("tarikh_hantar").value = String(r.tarikh_hantar || "").slice(0, 10);
+        document.getElementById("tarikh_hantar").value = toDateInputValue_(r.tarikh_hantar);
         setSelectValue("status_penghantaran", r.status_penghantaran || "BELUM DIHANTAR");
         setSelectValue("siapa_penerima", r.siapa_penerima || "");
         document.getElementById("siapa_pemulang").value = String(r.siapa_pemulang || "").toUpperCase();
@@ -456,7 +474,7 @@ document.getElementById("formKemaskini").addEventListener("submit", async (e) =>
             status: document.getElementById("status").value.trim().toUpperCase(),
             diluluskan_oleh: document.getElementById("diluluskan_oleh").value.trim().toUpperCase(),
             nama_pengeluar: document.getElementById("nama_pengeluar").value.trim().toUpperCase(),
-            tarikh_hantar: document.getElementById("tarikh_hantar").value,
+            tarikh_hantar: formatTarikhMY(document.getElementById("tarikh_hantar").value),
             status_penghantaran: document.getElementById("status_penghantaran").value.trim().toUpperCase(),
             siapa_penerima: document.getElementById("siapa_penerima").value.trim().toUpperCase(),
             siapa_pemulang: document.getElementById("siapa_pemulang").value.trim().toUpperCase(),
