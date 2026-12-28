@@ -1,5 +1,5 @@
 window.APP_CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbyXXY-4nlFD69wgr_w9WJB6RtKzhgCdLgzfkdLAAiSQ7oiviUYBVU98iLtMWbUDK5P0Zw/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycby9q-WhreBbtHAk1XtI788qwjmn0JJEahqBeD1II3CN2xDsmNxJ-wQhPsQEk92VqAjYjA/exec",
   SYSTEM_NAME: "Sistem Permohonan Pergerakan / Pinjaman Aset Alih ICT",
   SESSION_TIMEOUT_MS: 30 * 60 * 1000
 };
