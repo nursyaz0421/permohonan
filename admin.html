@@ -214,6 +214,7 @@
             border-top: 2px solid #9ca3af;
         }
         .nowrap { white-space: nowrap; }
+        .col-bil { text-align: center; white-space: nowrap; }
         .col-pemohon { min-width: 150px; }
         .col-aset { min-width: 160px; }
         .col-kuantiti { text-align: center; white-space: nowrap; }
@@ -302,6 +303,7 @@
         <table>
             <thead>
                 <tr>
+                    <th rowspan="2" class="nowrap">BIL.</th>
                     <th rowspan="2" class="nowrap">NO. RUJUKAN</th>
                     <th rowspan="2" class="col-pemohon">PEMOHON</th>
                     <th rowspan="2" class="nowrap">UNIT</th>
@@ -331,11 +333,11 @@
                 </tr>
             </thead>
             <tbody id="tbodyRekod">
-                <tr><td colspan="22" style="text-align:center;">Memuatkan data dari Google Sheets...</td></tr>
+                <tr><td colspan="23" style="text-align:center;">Memuatkan data dari Google Sheets...</td></tr>
             </tbody>
             <tfoot>
                 <tr>
-                    <td colspan="4" style="text-align:right;">JUMLAH KUANTITI:</td>
+                    <td colspan="5" style="text-align:right;">JUMLAH KUANTITI:</td>
                     <td id="footerKuantiti" class="col-kuantiti">0</td>
                     <td colspan="17" id="footerBilangan" style="text-align:right;">JUMLAH REKOD: 0</td>
                 </tr>
@@ -516,12 +518,13 @@ function renderJadualAdmin(rows) {
     updateFooterSummary(rows, bulanDipilih);
 
     if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;">Tiada permohonan untuk bulan yang dipilih.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;">Tiada permohonan untuk bulan yang dipilih.</td></tr>`;
         return;
     }
 
-    tbody.innerHTML = rows.map(r => `
+    tbody.innerHTML = rows.map((r, idx) => `
         <tr>
+            <td class="col-bil">${idx + 1}.</td>
             <td class="nowrap">${escapeHtml(toUpperSafe(r.no_rujukan))}</td>
             <td class="col-pemohon">${escapeHtml(toUpperSafe(r.nama_pemohon))}${r.jawatan ? `<br><small>(${escapeHtml(toUpperSafe(r.jawatan))})</small>` : ""}</td>
             <td class="nowrap">${escapeHtml(toUpperSafe(r.unit))}</td>
@@ -573,21 +576,21 @@ async function loadRekod() {
         const res = await apiGet({ action: "list", token: session.token });
         if (!res.ok) {
             updateFooterSummary([], "");
-            tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
             return;
         }
         rowsCache = res.data || [];
         if (!rowsCache.length) {
             document.getElementById("infoRekod").textContent = "Memaparkan 0 rekod";
             updateFooterSummary([], "");
-            tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
             return;
         }
         populateFilterBulan(rowsCache);
         applyFilterBulan();
     } catch (err) {
         updateFooterSummary([], "");
-        tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;">Ralat sambungan: ${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="23" style="text-align:center;">Ralat sambungan: ${escapeHtml(err.message)}</td></tr>`;
     }
 }
 
