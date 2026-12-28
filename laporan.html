@@ -578,7 +578,7 @@
                                 <td class="text-center nowrap">${kiraKuantiti(row)}</td>
                                 <td class="text-left">${escapeHtml(row.tujuan || "-")}</td>
                                 <td class="text-center nowrap">${escapeHtml(formatTarikhLaporan(row.tarikh_dipinjam))}</td>
-                                <td class="text-center nowrap">${escapeHtml(formatTarikhLaporan(row.tarikh_hantar || row.tarikh_dijangka_pulang))}</td>
+                                <td class="text-center nowrap">${escapeHtml(formatTarikhLaporan(row.tarikh_hantar))}</td>
                             </tr>
                         `).join("") +
                         `<tr class="row-jumlah">
