@@ -217,6 +217,7 @@
             word-break: break-word;
         }
         .col-pelulus { min-width: 190px; }
+        .col-pengeluar { min-width: 160px; }
         .col-penghantar { min-width: 150px; }
         .col-penerima { min-width: 200px; }
         .col-tujuan { min-width: 160px; }
@@ -306,6 +307,7 @@
                     <th rowspan="2" class="nowrap">STATUS KELULUSAN</th>
                     <th rowspan="2" class="col-siri">NO. SIRI PENDAFTARAN (LAPTOP)</th>
                     <th rowspan="2" class="col-pelulus">MAKLUMAT PELULUS</th>
+                    <th rowspan="2" class="col-pengeluar">NAMA PENGELUAR</th>
                     <th colspan="2">TARIKH</th>
                     <th rowspan="2" class="nowrap">STATUS PENGHANTARAN</th>
                     <th rowspan="2" class="col-penghantar">MAKLUMAT PENGHANTAR</th>
@@ -323,7 +325,7 @@
                 </tr>
             </thead>
             <tbody id="tbodyRekod">
-                <tr><td colspan="21" style="text-align:center;">Memuatkan data dari Google Sheets...</td></tr>
+                <tr><td colspan="22" style="text-align:center;">Memuatkan data dari Google Sheets...</td></tr>
             </tbody>
         </table>
     </div>
@@ -440,7 +442,7 @@ function renderJadualAdmin(rows) {
     }
 
     if (!rows.length) {
-        tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Tiada permohonan untuk bulan yang dipilih.</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;">Tiada permohonan untuk bulan yang dipilih.</td></tr>`;
         return;
     }
 
@@ -458,6 +460,7 @@ function renderJadualAdmin(rows) {
             <td class="nowrap">${escapeHtml(toUpperSafe(r.status || "BAHARU"))}</td>
             <td class="col-siri">${escapeHtml(toUpperSafe(r.no_siri_pendaftaran))}</td>
             <td class="col-pelulus">${escapeHtml(toUpperSafe(r.diluluskan_oleh))}</td>
+            <td class="col-pengeluar">${escapeHtml(toUpperSafe(r.nama_pengeluar))}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_dikeluarkan || r.tarikh_dipinjam)}</td>
             <td class="nowrap">${formatTarikhMY(r.tarikh_hantar)}</td>
             <td class="nowrap">${escapeHtml(toUpperSafe(r.status_penghantaran || "BELUM DIHANTAR"))}</td>
@@ -495,19 +498,19 @@ async function loadRekod() {
     try {
         const res = await apiGet({ action: "list", token: session.token });
         if (!res.ok) {
-            tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;">Ralat: ${escapeHtml(res.message)}</td></tr>`;
             return;
         }
         rowsCache = res.data || [];
         if (!rowsCache.length) {
             document.getElementById("infoRekod").textContent = "Memaparkan 0 rekod";
-            tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
+            tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;">Tiada permohonan lagi.</td></tr>`;
             return;
         }
         populateFilterBulan(rowsCache);
         applyFilterBulan();
     } catch (err) {
-        tbody.innerHTML = `<tr><td colspan="21" style="text-align:center;">Ralat sambungan: ${escapeHtml(err.message)}</td></tr>`;
+        tbody.innerHTML = `<tr><td colspan="22" style="text-align:center;">Ralat sambungan: ${escapeHtml(err.message)}</td></tr>`;
     }
 }
 
