@@ -3,7 +3,6 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
     <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Laporan Pinjaman Peralatan ICT (A4)</title>
     <style>
@@ -506,40 +505,10 @@
             }
         }
 
-async function cetakLaporanPdf() {
-    const label = (labelBulanSemasa || "SEMUA").replace(/\s+/g, "-");
-    const namaFail = `Laporan-Pinjaman-Peralatan-ICT-${label}.pdf`;
-    const sheets = [...document.querySelectorAll(".page-sheet")];
-
-    if (!sheets.length || typeof html2pdf === "undefined") {
-        window.print();
-        return;
-    }
-
-    tunjukNotiDw(`Menjana fail ${namaFail}...`, false, 3500);
-
-    const wrapper = document.createElement("div");
-    sheets.forEach((sec, i) => {
-        const clone = sec.cloneNode(true);
-        clone.style.margin = "0";
-        clone.style.boxShadow = "none";
-        if (i < sheets.length - 1) clone.style.pageBreakAfter = "always";
-        wrapper.appendChild(clone);
-    });
-
-    await html2pdf()
-        .set({
-            margin: [8, 8, 8, 8],
-            filename: namaFail,
-            image: { type: "jpeg", quality: 0.96 },
-            html2canvas: { scale: 2, useCORS: true },
-            jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
-        })
-        .from(wrapper)
-        .save();
-
-    tunjukNotiDw(`Muat turun selesai: ${namaFail}`, false, 4500);
-}
+        function cetakLaporanPdf() {
+            tunjukNotiDw(`Membuka dialog Laporan PDF A4 (${labelBulanSemasa || "SEMUA"})...`, false, 3500);
+            setTimeout(() => window.print(), 180);
+        }
 
         function renderSvgChart(kiraUnit, jumlahPermohonan) {
             const unitsKeys = Object.keys(kiraUnit);
@@ -747,4 +716,4 @@ async function cetakLaporanPdf() {
         });
     </script>
 </body>
-</html> (ubahkan apa yang patut)
+</html> (ubahkan yang bahagian download sahaja)
