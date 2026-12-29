@@ -350,6 +350,26 @@
 <script src="config.js"></script>
 <script>
 const STORAGE_KEY = "last_permohonan_ict";
+const PENDING_SYNC_KEY = "ict_pending_sync_v1";
+
+function toDmyDate_(isoOrRaw) {
+    const raw = String(isoOrRaw || "").trim();
+    if (!raw) return "";
+    if (typeof formatTarikhMY === "function") {
+        const fmt = formatTarikhMY(raw);
+        if (fmt && fmt !== "-") return fmt;
+    }
+    const m = raw.match(/^(\d{4})[/-](\d{1,2})[/-](\d{1,2})/);
+    return m ? `${String(Number(m[3])).padStart(2, "0")}-${String(Number(m[2])).padStart(2, "0")}-${m[1]}` : raw;
+}
+
+function queuePendingSubmission_(payload, tempRef) {
+    try {
+        const list = JSON.parse(sessionStorage.getItem(PENDING_SYNC_KEY) || "[]");
+        list.push({ tempRef, payload, queuedAt: Date.now() });
+        sessionStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(list));
+    } catch (_) {}
+}
 
 function pasangMenuMudahAlih() {
     const nav = document.getElementById("navLinks");
@@ -454,6 +474,8 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
         const tarikhPulang = document.getElementById("tarikh_dijangka_pulang").value;
         if (tarikhPinjam && tarikhPulang && tarikhPulang < tarikhPinjam) {
             alert("Tarikh Dijangka Pulang tidak boleh lebih awal daripada Tarikh Dipinjam.");
+            btn.disabled = false;
+            btn.textContent = "HANTAR PERMOHONAN";
             return;
         }
 
@@ -470,6 +492,8 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
         });
         if (!labels.length || totalQty < 1) {
             alert("Sila pilih sekurang-kurangnya satu peralatan.");
+            btn.disabled = false;
+            btn.textContent = "HANTAR PERMOHONAN";
             return;
         }
 
@@ -480,6 +504,8 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
             const f = fileInput.files[0];
             if (f.size > 5 * 1024 * 1024) {
                 alert("Saiz fail PDF melebihi 5 MB.");
+                btn.disabled = false;
+                btn.textContent = "HANTAR PERMOHONAN";
                 return;
             }
             lampiranBase64 = await fileToBase64(f);
@@ -494,31 +520,49 @@ document.getElementById("borangForm").addEventListener("submit", async (e) => {
             peralatan: labels.join(", "),
             kuantiti: totalQty,
             tempat_digunakan: document.getElementById("tempat_digunakan").value.trim().toUpperCase(),
-            tarikh_dipinjam: tarikhPinjam,
-            tarikh_dijangka_pulang: tarikhPulang,
+            tarikh_dipinjam: toDmyDate_(tarikhPinjam),
+            tarikh_dijangka_pulang: toDmyDate_(tarikhPulang),
             tujuan: document.getElementById("tujuan").value.trim().toUpperCase(),
             catatan: document.getElementById("catatan").value.trim().toUpperCase(),
             lampiran_base64: lampiranBase64,
             lampiran_nama: lampiranNama
         };
 
-        const res = await apiPost(payload);
-        if (!res.ok) {
-            alert("Ralat: " + (res.message || "Gagal menghantar permohonan."));
-            return;
-        }
-
-        const rekodDisimpan = {
-            id: res.id || "",
-            no_rujukan: res.no_rujukan || "",
+        const tempRef = `PENDING-${Date.now().toString().slice(-6)}`;
+        const rekodSementara = {
+            id: "",
+            no_rujukan: tempRef,
+            sync_status: "PENDING",
             ...payload
         };
-        delete rekodDisimpan.lampiran_base64;
-        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(rekodDisimpan));
-        window.location.href = `berjaya.html?ref=${encodeURIComponent(res.no_rujukan || "")}`;
+        delete rekodSementara.lampiran_base64;
+        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(rekodSementara));
+
+        // Hantar di latar belakang sambil terus ke halaman pengesahan
+        apiPost(payload)
+            .then((res) => {
+                if (res && res.ok) {
+                    const rekodSah = {
+                        id: res.id || "",
+                        no_rujukan: res.no_rujukan || tempRef,
+                        sync_status: "SYNCED",
+                        ...payload
+                    };
+                    delete rekodSah.lampiran_base64;
+                    try {
+                        sessionStorage.setItem(STORAGE_KEY, JSON.stringify(rekodSah));
+                    } catch (_) {}
+                } else {
+                    queuePendingSubmission_(payload, tempRef);
+                }
+            })
+            .catch(() => {
+                queuePendingSubmission_(payload, tempRef);
+            });
+
+        window.location.href = `berjaya.html?ref=${encodeURIComponent(tempRef)}&sync=pending`;
     } catch (err) {
         alert("Ralat sambungan: " + err.message);
-    } finally {
         btn.disabled = false;
         btn.textContent = "HANTAR PERMOHONAN";
     }
