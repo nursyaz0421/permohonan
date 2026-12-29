@@ -94,6 +94,26 @@
             display: flex;
             flex-direction: column;
         }
+        .print-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            width: 100%;
+            gap: 16px;
+            font-size: 10px;
+            color: #222;
+            border-bottom: 1px solid #cbd5e1;
+            padding-bottom: 5px;
+            margin-bottom: 10px;
+        }
+        .print-header .ph-left {
+            text-align: left;
+            white-space: nowrap;
+        }
+        .print-header .ph-right {
+            text-align: right;
+            font-weight: 700;
+        }
         .report-heading {
             text-align: center;
             margin: 0 0 12px;
@@ -213,7 +233,7 @@
 
         @page {
             size: A4 portrait;
-            margin: 0;
+            margin: 10mm;
         }
 
         @media print {
@@ -233,10 +253,10 @@
                 display: none !important;
             }
             .page-sheet {
-                width: 210mm;
-                min-height: 297mm;
+                width: auto;
+                min-height: 0;
                 margin: 0;
-                padding: 12mm 11mm 14mm;
+                padding: 0;
                 box-shadow: none;
                 page-break-after: always;
                 break-after: page;
@@ -244,6 +264,12 @@
             .page-sheet:last-child {
                 page-break-after: auto;
                 break-after: auto;
+            }
+            .print-header {
+                display: flex !important;
+                justify-content: space-between !important;
+                align-items: baseline !important;
+                width: 100% !important;
             }
             table.rasmi th,
             table.rasmi td {
@@ -291,6 +317,11 @@
 
     <!-- MUKA A4 1: RINGKASAN UNIT & CARTA BAR -->
     <section class="page-sheet">
+        <div class="print-header">
+            <span class="ph-left js-print-date"></span>
+            <span class="ph-right js-print-title">Laporan Pinjaman Peralatan ICT</span>
+        </div>
+
         <div class="report-heading">
             <div class="line-1">LAPORAN PERMOHONAN PINJAMAN PERALATAN ICT</div><br>
             <div id="tajukRingkasan" class="line-2">PEJABAT DAERAH DAN TANAH KUALA LANGAT BAGI BULAN ...</div>
@@ -322,6 +353,11 @@
 
     <!-- MUKA A4 2+: SENARAI TERPERINCI PERMOHONAN -->
     <section class="page-sheet">
+        <div class="print-header">
+            <span class="ph-left js-print-date"></span>
+            <span class="ph-right js-print-title">Laporan Pinjaman Peralatan ICT</span>
+        </div>
+
         <div class="report-heading">
             <div class="line-1">LAPORAN PINJAMAN PERALATAN ICT</div><br>
             <div id="tajukSenarai" class="line-2">PEJABAT DAERAH DAN TANAH KUALA LANGAT BAGI BULAN ...</div>
@@ -549,6 +585,17 @@
             const bulanDipilih = document.getElementById("bulan").value.trim();
             labelBulanSemasa = namaBulanMelayu(bulanDipilih);
             document.title = `Laporan Pinjaman Peralatan ICT - ${labelBulanSemasa}`;
+
+            const nowStr = new Date().toLocaleString("ms-MY", {
+                day: "2-digit", month: "2-digit", year: "numeric",
+                hour: "2-digit", minute: "2-digit", hour12: true
+            });
+            document.querySelectorAll(".js-print-date").forEach(el => {
+                el.textContent = nowStr;
+            });
+            document.querySelectorAll(".js-print-title").forEach(el => {
+                el.textContent = `Laporan Pinjaman Peralatan ICT - ${labelBulanSemasa}`;
+            });
 
             document.getElementById("tajukRingkasan").textContent =
                 `PEJABAT DAERAH DAN TANAH KUALA LANGAT BAGI BULAN ${labelBulanSemasa}`;
