@@ -505,9 +505,49 @@
             }
         }
 
-        function cetakLaporanPdf() {
-            tunjukNotiDw(`Membuka dialog Laporan PDF A4 (${labelBulanSemasa || "SEMUA"})...`, false, 3500);
-            setTimeout(() => window.print(), 180);
+function cetakLaporanPdf() {
+            const label = labelBulanSemasa || "SEMUA";
+            let sudahKeluarNoti = false;
+
+            const hantarNotiWindows = () => {
+                if (sudahKeluarNoti) return;
+                sudahKeluarNoti = true;
+                window.removeEventListener("afterprint", hantarNotiWindows);
+
+                const mesej = `Laporan PDF (${label}) telah diproses.`;
+                tunjukNotiDw(mesej, false, 4500);
+
+                if (!("Notification" in window)) return;
+
+                const tunjuk = () => {
+                    try {
+                        new Notification("Laporan Pinjaman ICT", {
+                            body: mesej,
+                            icon: "icon/logo.png"
+                        });
+                    } catch (_) {}
+                };
+
+                if (Notification.permission === "granted") {
+                    tunjuk();
+                } else if (Notification.permission !== "denied") {
+                    Notification.requestPermission().then(perm => {
+                        if (perm === "granted") tunjuk();
+                    });
+                }
+            };
+
+            if ("Notification" in window && Notification.permission === "default") {
+                Notification.requestPermission().catch(() => {});
+            }
+
+            window.addEventListener("afterprint", hantarNotiWindows);
+            tunjukNotiDw(`Membuka dialog Laporan PDF A4 (${label})...`, false, 3500);
+
+            setTimeout(() => {
+                window.print();
+                setTimeout(hantarNotiWindows, 1500);
+            }, 180);
         }
 
         function renderSvgChart(kiraUnit, jumlahPermohonan) {
