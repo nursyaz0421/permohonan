@@ -81,6 +81,14 @@
             text-transform: uppercase;
             margin-bottom: 10px;
         }
+        .badge-pending {
+            background: #fef3c7;
+            color: #92400e;
+        }
+        .badge-error {
+            background: #fee2e2;
+            color: #991b1b;
+        }
         .title-ok {
             margin: 0 0 8px;
             font-size: 22px;
@@ -90,6 +98,22 @@
         .ref-line {
             margin: 0 0 18px;
             font-size: 14.5px;
+        }
+        .sync-note {
+            display: none;
+            margin: 0 0 16px;
+            padding: 10px 14px;
+            border-radius: 10px;
+            background: #fffbeb;
+            border: 1px solid #f59e0b;
+            color: #78350f;
+            font-size: 13px;
+            font-weight: 700;
+        }
+        .sync-note.is-error {
+            background: #fef2f2;
+            border-color: #ef4444;
+            color: #991b1b;
         }
 
         .summary-table {
@@ -135,6 +159,13 @@
         }
         .btn-back { background: #e5e7eb; }
         .btn-semak { background: #67B14E; }
+        .btn-retry {
+            display: none;
+            margin-bottom: 14px;
+            width: 100%;
+            background: #fef3c7;
+            border-color: #d97706;
+        }
 
         @media (max-width: 560px) {
             .action-bar-2 { grid-template-columns: 1fr; }
@@ -151,12 +182,15 @@
     </header>
 
     <section class="success-card">
-        <div class="badge-ok">Berjaya Dihantar</div>
+        <div id="badgeStatus" class="badge-ok">Berjaya Dihantar</div>
         <h1 class="title-ok">Permohonan Berjaya Dihantar</h1>
         <p class="ref-line">
             <strong>No. Rujukan:</strong> <span id="resRujukan">-</span><br>
             <small>Simpan no. rujukan ini untuk menyemak status di halaman <a id="linkSemakInline" href="semak.html">Semak Status</a>.</small>
         </p>
+
+        <div id="syncNote" class="sync-note" role="status" aria-live="polite"></div>
+        <button type="button" id="btnRetrySync" class="btn btn-retry" onclick="cubaSegerakSemula()">Cuba Hantar Semula ke Google Sheets</button>
 
         <table class="summary-table">
             <tbody id="tbodyRingkasan">
@@ -183,29 +217,120 @@
 <script src="config.js"></script>
 <script>
 const STORAGE_KEY = "last_permohonan_ict";
+const PENDING_SYNC_KEY = "ict_pending_sync_v1";
+let pollTimer = null;
 
 function kemasKiniPautanSemak(noRujukan) {
     const ref = String(noRujukan || "").trim();
-    const url = ref ? `semak.html?q=${encodeURIComponent(ref)}` : "semak.html";
+    const isTemp = ref.startsWith("PENDING-");
+    const url = (ref && !isTemp) ? `semak.html?q=${encodeURIComponent(ref)}` : "semak.html";
     document.getElementById("btnSemak").href = url;
     document.getElementById("linkSemakInline").href = url;
 }
 
-function renderRingkasan(d) {
-    const ref = d.no_rujukan || "-";
+function kemasKiniStatusSync(d, refParam) {
+    const badge = document.getElementById("badgeStatus");
+    const note = document.getElementById("syncNote");
+    const retryBtn = document.getElementById("btnRetrySync");
+    const params = new URLSearchParams(window.location.search);
+    const syncParam = params.get("sync") || "";
+    const status = d?.sync_status || (syncParam === "pending" ? "PENDING" : "SYNCED");
+
+    let pendingQueue = [];
+    try { pendingQueue = JSON.parse(sessionStorage.getItem(PENDING_SYNC_KEY) || "[]"); } catch (_) {}
+    const adaDalamAntrian = Array.isArray(pendingQueue) && pendingQueue.some(
+        item => item.tempRef === (d?.no_rujukan || refParam)
+    );
+
+    badge.classList.remove("badge-pending", "badge-error");
+    note.classList.remove("is-error");
+    note.style.display = "none";
+    retryBtn.style.display = "none";
+
+    if (status === "SYNCED" && !(d?.no_rujukan || "").startsWith("PENDING-")) {
+        badge.textContent = "Berjaya Dihantar";
+        if (pollTimer) {
+            clearInterval(pollTimer);
+            pollTimer = null;
+        }
+        return;
+    }
+
+    if (adaDalamAntrian) {
+        badge.textContent = "Perlu Disegerak";
+        badge.classList.add("badge-error");
+        note.textContent = "Penyegerakan ke Google Sheets tergendala. Tekan butang di bawah untuk cuba hantar semula.";
+        note.classList.add("is-error");
+        note.style.display = "block";
+        retryBtn.style.display = "inline-flex";
+    } else {
+        badge.textContent = "Menyegerak...";
+        badge.classList.add("badge-pending");
+        note.textContent = "Permohonan dipaparkan segera. Sedang menyegerakkan no. rujukan rasmi ke Google Sheets...";
+        note.style.display = "block";
+    }
+}
+
+function renderRingkasan(d, refParam = "") {
+    const ref = (d && d.no_rujukan) || refParam || "-";
     document.getElementById("resRujukan").textContent = ref;
     kemasKiniPautanSemak(ref === "-" ? "" : ref);
 
-    document.getElementById("v_nama").textContent = d.nama_pemohon || "-";
-    document.getElementById("v_unit").textContent = d.unit || "-";
-    document.getElementById("v_jawatan").textContent = d.jawatan || "-";
-    document.getElementById("v_tempat").textContent = d.tempat_digunakan || "-";
-    document.getElementById("v_alat").textContent = d.peralatan || "-";
-    document.getElementById("v_pinjam").textContent = typeof formatTarikhMY === "function" ? formatTarikhMY(d.tarikh_dipinjam) : (d.tarikh_dipinjam || "-");
-    document.getElementById("v_pulang").textContent = typeof formatTarikhMY === "function" ? formatTarikhMY(d.tarikh_dijangka_pulang) : (d.tarikh_dijangka_pulang || "-");
-    document.getElementById("v_tujuan").textContent = d.tujuan || "-";
-    document.getElementById("v_catatan").textContent = d.catatan || "-";
-    document.getElementById("v_pdf").textContent = d.lampiran_nama || (d.lampiran_pdf ? "Lampiran PDF dimuat naik" : "-");
+    document.getElementById("v_nama").textContent = d?.nama_pemohon || "-";
+    document.getElementById("v_unit").textContent = d?.unit || "-";
+    document.getElementById("v_jawatan").textContent = d?.jawatan || "-";
+    document.getElementById("v_tempat").textContent = d?.tempat_digunakan || "-";
+    document.getElementById("v_alat").textContent = d?.peralatan || "-";
+    document.getElementById("v_pinjam").textContent = typeof formatTarikhMY === "function" ? formatTarikhMY(d?.tarikh_dipinjam) : (d?.tarikh_dipinjam || "-");
+    document.getElementById("v_pulang").textContent = typeof formatTarikhMY === "function" ? formatTarikhMY(d?.tarikh_dijangka_pulang) : (d?.tarikh_dijangka_pulang || "-");
+    document.getElementById("v_tujuan").textContent = d?.tujuan || "-";
+    document.getElementById("v_catatan").textContent = d?.catatan || "-";
+    document.getElementById("v_pdf").textContent = d?.lampiran_nama || (d?.lampiran_pdf ? "Lampiran PDF dimuat naik" : "-");
+
+    kemasKiniStatusSync(d, refParam);
+}
+
+async function cubaSegerakSemula() {
+    const retryBtn = document.getElementById("btnRetrySync");
+    retryBtn.disabled = true;
+    retryBtn.textContent = "SEDANG MENYEGERAK...";
+
+    let queue = [];
+    try { queue = JSON.parse(sessionStorage.getItem(PENDING_SYNC_KEY) || "[]"); } catch (_) {}
+    if (!Array.isArray(queue) || !queue.length) {
+        retryBtn.disabled = false;
+        retryBtn.textContent = "Cuba Hantar Semula ke Google Sheets";
+        return;
+    }
+
+    const remaining = [];
+    for (const item of queue) {
+        try {
+            const res = await apiPost(item.payload);
+            if (res && res.ok) {
+                let latest = null;
+                try { latest = JSON.parse(sessionStorage.getItem(STORAGE_KEY) || "null"); } catch (_) {}
+                if (latest && latest.no_rujukan === item.tempRef) {
+                    const updated = {
+                        ...latest,
+                        id: res.id || latest.id || "",
+                        no_rujukan: res.no_rujukan || item.tempRef,
+                        sync_status: "SYNCED"
+                    };
+                    sessionStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
+                }
+            } else {
+                remaining.push(item);
+            }
+        } catch (_) {
+            remaining.push(item);
+        }
+    }
+
+    try { sessionStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(remaining)); } catch (_) {}
+    muatData();
+    retryBtn.disabled = false;
+    retryBtn.textContent = "Cuba Hantar Semula ke Google Sheets";
 }
 
 function muatData() {
@@ -219,16 +344,18 @@ function muatData() {
         return;
     }
 
-    renderRingkasan(raw || { no_rujukan: refParam });
+    renderRingkasan(raw || { no_rujukan: refParam }, refParam);
 }
 
 function kembaliBorangKosong() {
+    if (pollTimer) clearInterval(pollTimer);
     sessionStorage.removeItem(STORAGE_KEY);
     window.location.href = "borang.html";
 }
 
 document.addEventListener("DOMContentLoaded", function () {
     muatData();
+    pollTimer = setInterval(muatData, 1500);
 });
 </script>
 </body>
