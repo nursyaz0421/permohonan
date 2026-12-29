@@ -1,5 +1,5 @@
 window.APP_CONFIG = {
-  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbygJTe8-7gDwi25kW2CbIpp0P6-tBD5AiyehPO2hMZnWwq3rWu5iqxJDivDigaRjeVymg/exec",
+  APPS_SCRIPT_URL: "https://script.google.com/macros/s/AKfycbxdcJc5rsIEuT6-RNex1JibuD2FyuhMmUVIMt8LkB1uO0EKE0UrOt-ugEKgRabrk9bg0A/exec",
   SYSTEM_NAME: "Sistem Permohonan Pergerakan / Pinjaman Aset Alih ICT",
   SESSION_TIMEOUT_MS: 30 * 60 * 1000
 };
@@ -36,17 +36,28 @@ async function apiGet(params) {
   return data;
 }
 
-async function apiPost(payload) {
+async function apiPost(payload, options = {}) {
   const url = getAppsScriptUrl_();
-  const res = await fetch(url.toString(), {
+  const bodyStr = JSON.stringify(payload);
+  const hasLargeAttachment = Boolean(payload && payload.lampiran_base64 && payload.lampiran_base64.length > 30000);
+  const useKeepalive = options.keepalive !== undefined ? Boolean(options.keepalive) : !hasLargeAttachment;
+
+  const fetchOpts = {
     method: "POST",
     headers: { "Content-Type": "text/plain;charset=utf-8" },
-    body: JSON.stringify(payload)
-  });
+    body: bodyStr
+  };
+  if (useKeepalive && bodyStr.length <= 60000) {
+    fetchOpts.keepalive = true;
+  }
+
+  const res = await fetch(url.toString(), fetchOpts);
   const data = await parseJsonResponse_(res);
   if (data && data.unauthorized) {
-    clearAdminSession();
-    window.location.href = "login.html?timeout=1";
+    if (!options.silentAuth) {
+      clearAdminSession();
+      window.location.href = "login.html?timeout=1";
+    }
     throw new Error("Sesi tamat tempoh");
   }
   return data;
