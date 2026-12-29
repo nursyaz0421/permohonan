@@ -213,7 +213,7 @@
 
         @page {
             size: A4 portrait;
-            margin: 10mm;
+            margin: 0;
         }
 
         @media print {
@@ -233,10 +233,10 @@
                 display: none !important;
             }
             .page-sheet {
-                width: auto;
-                min-height: 0;
+                width: 210mm;
+                min-height: 297mm;
                 margin: 0;
-                padding: 0;
+                padding: 12mm 11mm 14mm;
                 box-shadow: none;
                 page-break-after: always;
                 break-after: page;
@@ -249,7 +249,7 @@
             table.rasmi td {
                 padding: 3.5px 4px;
             }
-            table.rasmi thead { display: table-header-group; }
+            table.rasmi thead { display: table-row-group; }
             table.rasmi tr { break-inside: avoid; page-break-inside: avoid; }
             tbody.keep-together,
             tbody.keep-together tr {
