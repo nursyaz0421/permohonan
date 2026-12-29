@@ -301,7 +301,46 @@
 <script>
 const session = requireAdminOrRedirect();
 const id = new URLSearchParams(location.search).get("id");
+const ADMIN_CACHE_KEY = "ict_admin_rows_cache_v1";
+const PENDING_SYNC_KEY = "ict_pending_sync_v1";
 let siriDipilih = [];
+let rekodSemasa = null;
+
+function bacaCacheAdmin_() {
+    try {
+        const raw = JSON.parse(sessionStorage.getItem(ADMIN_CACHE_KEY) || "null");
+        return Array.isArray(raw?.rows) ? raw : { rows: [] };
+    } catch (_) {
+        return { rows: [] };
+    }
+}
+
+function tulisCacheAdmin_(rows) {
+    try {
+        sessionStorage.setItem(ADMIN_CACHE_KEY, JSON.stringify({ rows, savedAt: Date.now() }));
+    } catch (_) {}
+}
+
+function kemasKiniBarisCache_(targetId, patch, syncStatus) {
+    const cache = bacaCacheAdmin_();
+    if (!cache.rows.length) return;
+    const nextRows = cache.rows.map(r => {
+        if (Number(r.id) !== Number(targetId)) return r;
+        const copy = { ...r, ...patch };
+        if (syncStatus) copy._sync_status = syncStatus;
+        else delete copy._sync_status;
+        return copy;
+    });
+    tulisCacheAdmin_(nextRows);
+}
+
+function masukAntrianPending_(payload) {
+    try {
+        const q = JSON.parse(sessionStorage.getItem(PENDING_SYNC_KEY) || "[]");
+        q.push({ type: "update", id: Number(payload.id), payload, queuedAt: Date.now() });
+        sessionStorage.setItem(PENDING_SYNC_KEY, JSON.stringify(q));
+    } catch (_) {}
+}
 
 function toDateInputValue_(val) {
     const raw = String(val || "").trim();
@@ -415,51 +454,62 @@ function formatPeralatanBaris(val) {
     return parts.map(p => escapeHtml(p.toUpperCase())).join("\n");
 }
 
+function paparRekodDetail(r) {
+    rekodSemasa = r;
+    document.getElementById("infoBox").innerHTML = `
+        <div class="summary-top">
+            <span class="ref-code">${escapeHtml(String(r.no_rujukan || "-").toUpperCase())}</span>
+            <span class="applicant-name">${escapeHtml(String(r.nama_pemohon || "-").toUpperCase())}</span>
+        </div>
+        <div class="summary-list">
+            <div class="summary-item">
+                <span class="summary-label">Unit:</span>
+                <span class="summary-value">${escapeHtml(String(r.unit || "-").toUpperCase())}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Tarikh Pinjam:</span>
+                <span class="summary-value">${formatDmyDisplay_(r.tarikh_dipinjam)}</span>
+            </div>
+            <div class="summary-item">
+                <span class="summary-label">Peralatan:</span>
+                <span class="summary-value">${formatPeralatanBaris(r.peralatan)}</span>
+            </div>
+        </div>
+        ${r.lampiran_pdf ? `
+            <div class="summary-actions">
+                <a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener" class="btn-pdf-pill">Lihat Lampiran PDF</a>
+            </div>
+        ` : ""}
+    `;
+    setSelectValue("status", r.status || "BAHARU");
+    setSelectValue("diluluskan_oleh", r.diluluskan_oleh || "");
+    setSelectValue("nama_pengeluar", r.nama_pengeluar || "");
+    document.getElementById("tarikh_hantar").value = toDateInputValue_(r.tarikh_hantar);
+    setSelectValue("status_penghantaran", r.status_penghantaran || "BELUM DIHANTAR");
+    setSelectValue("siapa_penerima", r.siapa_penerima || "");
+    document.getElementById("siapa_pemulang").value = String(r.siapa_pemulang || "").toUpperCase();
+    setSiriAwal(r.no_siri_pendaftaran || "");
+    document.getElementById("catatan_admin").value = String(r.catatan_admin || "").toUpperCase();
+}
+
 async function loadDetail() {
     if (!session || !id) return;
+
+    const cachedRow = bacaCacheAdmin_().rows.find(r => Number(r.id) === Number(id));
+    if (cachedRow) {
+        paparRekodDetail(cachedRow);
+    }
+
     try {
         const res = await apiGet({ action: "get", token: session.token, id });
         if (!res.ok) {
-            document.getElementById("infoBox").textContent = "Ralat: " + res.message;
+            if (!cachedRow) document.getElementById("infoBox").textContent = "Ralat: " + res.message;
             return;
         }
-        const r = res.data;
-        document.getElementById("infoBox").innerHTML = `
-            <div class="summary-top">
-                <span class="ref-code">${escapeHtml(String(r.no_rujukan || "-").toUpperCase())}</span>
-                <span class="applicant-name">${escapeHtml(String(r.nama_pemohon || "-").toUpperCase())}</span>
-            </div>
-            <div class="summary-list">
-                <div class="summary-item">
-                    <span class="summary-label">Unit:</span>
-                    <span class="summary-value">${escapeHtml(String(r.unit || "-").toUpperCase())}</span>
-                </div>
-                <div class="summary-item">
-                    <span class="summary-label">Tarikh Pinjam:</span>
-                    <span class="summary-value">${formatDmyDisplay_(r.tarikh_dipinjam)}</span>
-                </div>
-                <div class="summary-item">
-                    <span class="summary-label">Peralatan:</span>
-                    <span class="summary-value">${formatPeralatanBaris(r.peralatan)}</span>
-                </div>
-            </div>
-            ${r.lampiran_pdf ? `
-                <div class="summary-actions">
-                    <a href="${escapeHtml(r.lampiran_pdf)}" target="_blank" rel="noopener" class="btn-pdf-pill">Lihat Lampiran PDF</a>
-                </div>
-            ` : ""}
-        `;
-        setSelectValue("status", r.status || "BAHARU");
-        setSelectValue("diluluskan_oleh", r.diluluskan_oleh || "");
-        setSelectValue("nama_pengeluar", r.nama_pengeluar || "");
-        document.getElementById("tarikh_hantar").value = toDateInputValue_(r.tarikh_hantar);
-        setSelectValue("status_penghantaran", r.status_penghantaran || "BELUM DIHANTAR");
-        setSelectValue("siapa_penerima", r.siapa_penerima || "");
-        document.getElementById("siapa_pemulang").value = String(r.siapa_pemulang || "").toUpperCase();
-        setSiriAwal(r.no_siri_pendaftaran || "");
-        document.getElementById("catatan_admin").value = String(r.catatan_admin || "").toUpperCase();
+        paparRekodDetail(res.data);
+        kemasKiniBarisCache_(Number(id), res.data, res.data._sync_status || "");
     } catch (err) {
-        document.getElementById("infoBox").textContent = "Ralat sambungan: " + err.message;
+        if (!cachedRow) document.getElementById("infoBox").textContent = "Ralat sambungan: " + err.message;
     }
 }
 
@@ -469,7 +519,7 @@ document.getElementById("formKemaskini").addEventListener("input", (e) => {
     }
 });
 
-document.getElementById("formKemaskini").addEventListener("submit", async (e) => {
+document.getElementById("formKemaskini").addEventListener("submit", (e) => {
     e.preventDefault();
     const btn = document.getElementById("btnSimpan");
     btn.disabled = true;
@@ -486,33 +536,44 @@ document.getElementById("formKemaskini").addEventListener("submit", async (e) =>
         ? (typeof formatTarikhMY === "function" ? formatTarikhMY(rawTarikhHantar) : toDateInputValue_(rawTarikhHantar).split("-").reverse().join("-"))
         : "";
 
-    try {
-        const res = await apiPost({
-            action: "update",
-            token: session.token,
-            id: Number(id),
-            status: document.getElementById("status").value.trim().toUpperCase(),
-            diluluskan_oleh: document.getElementById("diluluskan_oleh").value.trim().toUpperCase(),
-            nama_pengeluar: document.getElementById("nama_pengeluar").value.trim().toUpperCase(),
-            tarikh_hantar: tarikhHantarDmy,
-            status_penghantaran: document.getElementById("status_penghantaran").value.trim().toUpperCase(),
-            siapa_penerima: document.getElementById("siapa_penerima").value.trim().toUpperCase(),
-            siapa_pemulang: document.getElementById("siapa_pemulang").value.trim().toUpperCase(),
-            no_siri_pendaftaran: noSiriGabung,
-            catatan_admin: document.getElementById("catatan_admin").value.trim().toUpperCase()
+    const targetId = Number(id);
+    const patch = {
+        status: document.getElementById("status").value.trim().toUpperCase(),
+        diluluskan_oleh: document.getElementById("diluluskan_oleh").value.trim().toUpperCase(),
+        nama_pengeluar: document.getElementById("nama_pengeluar").value.trim().toUpperCase(),
+        tarikh_hantar: tarikhHantarDmy,
+        status_penghantaran: document.getElementById("status_penghantaran").value.trim().toUpperCase(),
+        siapa_penerima: document.getElementById("siapa_penerima").value.trim().toUpperCase(),
+        siapa_pemulang: document.getElementById("siapa_pemulang").value.trim().toUpperCase(),
+        no_siri_pendaftaran: noSiriGabung,
+        catatan_admin: document.getElementById("catatan_admin").value.trim().toUpperCase()
+    };
+
+    const payload = {
+        action: "update",
+        token: session.token,
+        id: targetId,
+        ...patch
+    };
+
+    // Kemas kini cache sesi serta-merta supaya admin.html terus nampak perubahan
+    kemasKiniBarisCache_(targetId, patch, "PENDING");
+
+    // Hantar ke Google Apps Script di latar belakang
+    apiPost(payload)
+        .then((res) => {
+            if (res && res.ok) {
+                kemasKiniBarisCache_(targetId, patch, "");
+            } else {
+                masukAntrianPending_(payload);
+            }
+        })
+        .catch(() => {
+            masukAntrianPending_(payload);
         });
-        if (!res.ok) {
-            alert("Ralat: " + res.message);
-            return;
-        }
-        alert("Rekod berjaya dikemas kini!");
-        window.location.href = "admin.html";
-    } catch (err) {
-        alert("Ralat sambungan: " + err.message);
-    } finally {
-        btn.disabled = false;
-        btn.textContent = "SIMPAN PERUBAHAN";
-    }
+
+    // Terus keluar ke admin.html tanpa menunggu round-trip
+    window.location.replace("admin.html");
 });
 
 document.addEventListener("DOMContentLoaded", function () {
