@@ -5,6 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Laporan Pinjaman Peralatan ICT (A4)</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" defer></script>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -505,49 +506,45 @@
             }
         }
 
-function cetakLaporanPdf() {
-            const label = labelBulanSemasa || "SEMUA";
-            let sudahKeluarNoti = false;
+        async function cetakLaporanPdf() {
+            const label = (labelBulanSemasa || "SEMUA").replace(/\s+/g, "-");
+            const namaFail = `Laporan-Pinjaman-Peralatan-ICT-${label}.pdf`;
+            const sheets = [...document.querySelectorAll(".page-sheet")];
 
-            const hantarNotiWindows = () => {
-                if (sudahKeluarNoti) return;
-                sudahKeluarNoti = true;
-                window.removeEventListener("afterprint", hantarNotiWindows);
-
-                const mesej = `Laporan PDF (${label}) telah diproses.`;
-                tunjukNotiDw(mesej, false, 4500);
-
-                if (!("Notification" in window)) return;
-
-                const tunjuk = () => {
-                    try {
-                        new Notification("Laporan Pinjaman ICT", {
-                            body: mesej,
-                            icon: "icon/logo.png"
-                        });
-                    } catch (_) {}
-                };
-
-                if (Notification.permission === "granted") {
-                    tunjuk();
-                } else if (Notification.permission !== "denied") {
-                    Notification.requestPermission().then(perm => {
-                        if (perm === "granted") tunjuk();
-                    });
-                }
-            };
-
-            if ("Notification" in window && Notification.permission === "default") {
-                Notification.requestPermission().catch(() => {});
+            if (!sheets.length || typeof html2pdf === "undefined") {
+                tunjukNotiDw(`Membuka dialog Laporan PDF A4 (${labelBulanSemasa || "SEMUA"})...`, false, 3500);
+                setTimeout(() => window.print(), 180);
+                return;
             }
 
-            window.addEventListener("afterprint", hantarNotiWindows);
-            tunjukNotiDw(`Membuka dialog Laporan PDF A4 (${label})...`, false, 3500);
+            tunjukNotiDw(`Menjana fail ${namaFail}...`, false, 4000);
 
-            setTimeout(() => {
-                window.print();
-                setTimeout(hantarNotiWindows, 1500);
-            }, 180);
+            const wrapper = document.createElement("div");
+            sheets.forEach((sec, i) => {
+                const clone = sec.cloneNode(true);
+                clone.style.margin = "0";
+                clone.style.boxShadow = "none";
+                if (i < sheets.length - 1) clone.style.pageBreakAfter = "always";
+                wrapper.appendChild(clone);
+            });
+
+            try {
+                await html2pdf()
+                    .set({
+                        margin: [8, 8, 8, 8],
+                        filename: namaFail,
+                        image: { type: "jpeg", quality: 0.96 },
+                        html2canvas: { scale: 2, useCORS: true },
+                        jsPDF: { unit: "mm", format: "a4", orientation: "portrait" }
+                    })
+                    .from(wrapper)
+                    .save();
+
+                tunjukNotiDw(`Muat turun selesai: ${namaFail}`, false, 4500);
+            } catch (err) {
+                tunjukNotiDw(`Gagal menjana PDF terus, membuka dialog cetak...`, true, 4000);
+                setTimeout(() => window.print(), 200);
+            }
         }
 
         function renderSvgChart(kiraUnit, jumlahPermohonan) {
