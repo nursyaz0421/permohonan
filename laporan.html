@@ -6,7 +6,7 @@
     <link rel="icon" type="image/png" href="icon/logo.png">
     <title>Laporan Pinjaman Peralatan ICT (A4)</title>
     <style>
-        * { box-sizing: border-box; }
+- { box-sizing: border-box; }
         body {
             margin: 0;
             padding: 18px 14px 44px;
@@ -237,7 +237,7 @@
         }
 
         @media print {
-            * {
+- {
                 -webkit-print-color-adjust: exact !important;
                 print-color-adjust: exact !important;
                 color-adjust: exact !important;
@@ -506,8 +506,27 @@
         }
 
         function cetakLaporanPdf() {
-            tunjukNotiDw(`Membuka dialog Laporan PDF A4 (${labelBulanSemasa || "SEMUA"})...`, false, 3500);
-            setTimeout(() => window.print(), 180);
+            const label = labelBulanSemasa || "SEMUA";
+            let sudahSelesai = false;
+
+            const onAfterPrint = () => {
+                if (sudahSelesai) return;
+                sudahSelesai = true;
+                window.removeEventListener("afterprint", onAfterPrint);
+                tunjukNotiDw(
+                    `Laporan PDF (${label}) selesai diproses. Semak folder Downloads jika awak memilih Save as PDF.`,
+                    false,
+                    5000
+                );
+            };
+
+            window.addEventListener("afterprint", onAfterPrint);
+            tunjukNotiDw(`Membuka dialog Laporan PDF A4 (${label})...`, false, 2500);
+
+            setTimeout(() => {
+                window.print();
+                setTimeout(onAfterPrint, 1200);
+            }, 180);
         }
 
         function renderSvgChart(kiraUnit, jumlahPermohonan) {
